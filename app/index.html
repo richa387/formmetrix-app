@@ -1,0 +1,697 @@
+<!DOCTYPE html>
+<html lang="ja"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>FORMMETRIX</title>
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="icon-180.png">
+<link rel="icon" type="image/png" href="icon-192.png">
+<meta name="theme-color" content="#6d28d9">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="FORMMETRIX">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<style>
+*{box-sizing:border-box}
+body{margin:0;font-family:-apple-system,"Hiragino Sans","Noto Sans JP",sans-serif;background:#f6f5fa;color:#222;overflow-x:hidden}
+.w{max-width:520px;margin:0 auto;padding:16px}
+h1{font-size:18px;margin:0 0 4px}
+.sub{font-size:12px;color:#666;margin-bottom:12px;line-height:1.6}
+.card{background:#fff;border-radius:12px;padding:12px;margin-bottom:12px;box-shadow:0 1px 3px #0001}
+.card h2{font-size:15px;margin:0 0 8px}
+label.btn,button{display:inline-block;background:#5b3fd0;color:#fff;border:0;border-radius:10px;padding:10px 14px;font-size:14px;cursor:pointer}
+button.sec{background:#e8e4fa;color:#3b2a99}
+button:disabled{opacity:.4}
+input[type=file]{display:none}
+.row{display:flex;gap:6px;align-items:center;flex-wrap:wrap;margin:8px 0}
+.stage{position:relative;width:100%;background:#000;border-radius:8px;overflow:hidden;min-height:120px}
+.stage video,.stage canvas{display:block;width:100%}
+.stage canvas{position:absolute;left:0;top:0;height:100%;pointer-events:none}
+input[type=range]{width:100%}
+.mk{display:flex;gap:6px;flex-wrap:wrap}
+.mk button{flex:1;min-width:90px}
+.mk button.done{background:#2a9d57}
+.small{font-size:12px;color:#666}
+.chip{display:inline-block;background:#f0eefa;border-radius:8px;padding:2px 8px;margin:2px 4px 2px 0;font-size:12px}
+#syncStage{display:grid;grid-template-columns:1fr 1fr;gap:4px}
+.tag{font-size:12px;color:#fff;background:#000a;position:absolute;left:6px;top:6px;padding:1px 6px;border-radius:6px;z-index:2}
+#log{font-size:12px;color:#555;white-space:pre-wrap}
+
+body{background:#f5f6f8;color:#111827}
+.w{max-width:430px;padding:24px 20px 32px}
+label.btn,button{background:#1d4ed8;border-radius:12px}
+button.pri{display:flex;align-items:center;justify-content:center;width:100%;min-height:52px;font-size:16px;font-weight:700}
+button.sec2{display:flex;align-items:center;justify-content:center;width:100%;min-height:52px;font-size:16px;font-weight:700;background:#fff;color:#1d4ed8;border:1px solid #1d4ed8}
+button.sec{background:#e8edfc;color:#1d4ed8}
+.mk button.done{background:#2a9d57}
+.scr{display:flex;flex-direction:column;gap:14px}
+.scr[hidden]{display:none}
+.scr h1{font-size:24px;margin:0}
+.sub2{font-size:13px;color:#4b5563;margin-top:4px}
+.stepbar{display:flex;gap:6px;margin-bottom:14px}
+.stepbar[hidden]{display:none}
+.stepbar span{flex:1;height:6px;border-radius:3px;background:#d1d5db}
+.stepbar span.on{background:#1d4ed8}
+.slot{background:#fff;border-radius:12px;padding:12px 14px;display:flex;justify-content:space-between;align-items:center;gap:10px}
+.slotT{font-weight:700;font-size:15px}
+label.pick{display:flex;align-items:center;justify-content:center;min-height:44px;padding:0 14px;border-radius:10px;background:#fff;border:1px solid #1d4ed8;color:#1d4ed8;font-weight:700;white-space:nowrap;cursor:pointer}
+.ybox{background:#fff4d6;border:3px solid #e0a000;border-radius:12px;padding:12px 14px;font-size:16px;line-height:1.7}
+.card .row{flex-wrap:nowrap;gap:6px}.card .row button.sec{flex:1;padding:0 2px;font-size:13px;min-height:44px;white-space:nowrap}
+.pbar{height:10px;border-radius:5px;background:#e5e7eb;overflow:hidden}
+.pbar>div{height:10px;background:#1d4ed8;width:0%}
+
+.pl{display:flex;align-items:center;gap:14px;min-height:76px;background:#fff;border-radius:16px;padding:12px 14px;color:#111827;cursor:pointer;box-shadow:0 1px 3px rgba(17,24,39,.08);border:1px solid #e5e7eb}
+.pl:active{background:#f5f3ff}
+.pl .av{width:52px;height:52px;border-radius:14px;background:#ede9fe;color:#4c1d95;font-weight:800;font-size:20px;display:flex;align-items:center;justify-content:center;flex:none}
+.pl .mid{flex:1;min-width:0}.pl .nm{font-size:17px;font-weight:800;line-height:1.3;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.pl .tags{display:flex;flex-wrap:wrap;gap:4px;margin-top:5px}.pl .tg{font-size:11px;font-weight:700;color:#4b5563;background:#f3f4f6;border-radius:6px;padding:2px 7px}
+.pl .rk{display:flex;flex-direction:column;align-items:center;gap:2px;flex:none}.pl .rk b{width:40px;height:40px;border-radius:11px;color:#fff;font-size:24px;font-weight:800;display:flex;align-items:center;justify-content:center}.pl .rk i{font-style:normal;font-size:10px;color:#6b7280}
+.pl .go{color:#9ca3af;font-size:20px;flex:none}
+.empty{background:#fff;border:2px dashed #d1d5db;border-radius:16px;padding:28px 18px;text-align:center;color:#4b5563;font-size:14px;line-height:1.7}.empty b{display:block;font-size:17px;color:#111827;margin:8px 0 2px}
+.in{box-sizing:border-box;min-height:44px;border:1px solid #d1d5db;border-radius:10px;padding:0 12px;font-size:16px;background:#fff;width:100%}
+.fl{display:flex;flex-direction:column;gap:6px;font-size:13px;font-weight:700}
+.seg{display:flex;gap:8px}.seg span{flex:1;display:flex;align-items:center;justify-content:center;min-height:44px;border-radius:10px;background:#fff;border:1px solid #d1d5db;font-weight:400;cursor:pointer}.seg span.on{background:#1d4ed8;color:#fff;border-color:#1d4ed8;font-weight:700}
+.bul{display:flex;gap:10px;font-size:14px}.bul i{font-style:normal;font-weight:700;color:#1d4ed8}
+.cam{position:relative;height:330px;overflow:hidden;background:#1f2937;border-radius:12px;display:flex;align-items:center;justify-content:center;color:#fff}
+.cam b{position:absolute;left:12px;top:12px;background:#000000b3;font-size:13px;border-radius:8px;padding:6px 10px}
+.vr{display:flex;justify-content:space-between;align-items:center;gap:10px;font-size:13px}
+.vr em{font-style:normal;font-size:12px;font-weight:700;border-radius:8px;padding:4px 8px;white-space:nowrap}
+</style></head><body><div class="w">
+<div class="stepbar" id="stepbar" hidden><span></span><span></span><span></span></div>
+
+
+<section class="scr" id="scrM">
+ <div><div style="font-size:11px;font-weight:800;letter-spacing:.12em;color:#6d28d9">FORMMETRIX</div><h1 style="margin-top:2px">選手を選ぶ</h1><div class="sub2" id="plCnt">選ぶと、前回の結果と撮影の画面に進みます</div></div>
+ <div id="plist" class="scr"></div>
+ <button class="pri" id="addBtn">＋ 選手を追加</button>
+ <div class="card" style="margin:0;display:flex;flex-direction:column;gap:8px"><div style="font-weight:800;font-size:15px">データの保存と復元</div>
+  <div style="font-size:12px;color:#4b5563;line-height:1.6">選手と過去の結果は、この端末のブラウザの中にだけあります。ブラウザのデータを消すと、なくなります。ときどき、ファイルに書き出しておくと安心です。</div>
+  <div style="display:flex;gap:8px"><button class="sec2" id="exBtn" style="flex:1;min-height:48px">書き出す</button><button class="sec2" id="imBtn" style="flex:1;min-height:48px">読み込む</button></div>
+  <input type="file" id="imFile" accept=".json,application/json" hidden><div id="dataMsg" style="font-size:13px;line-height:1.6;color:#047857"></div></div>
+ <div id="discM"></div>
+</section>
+<section class="scr" id="scrAdd" hidden>
+ <button class="sec2" style="min-height:44px;width:auto;align-self:flex-start;border:0;background:none;font-size:14px" id="addBack">← 選手を選ぶ</button>
+ <div><h1>選手を追加</h1><div class="sub2">身長は歩幅などの計算に使います</div></div>
+ <div class="card" style="display:flex;flex-direction:column;gap:14px;margin:0">
+  <label class="fl">名前<input class="in" id="pName" type="text" placeholder="例：選手D"></label>
+  <label class="fl">背番号<input class="in" id="pNo" type="text" inputmode="numeric" placeholder="10"></label>
+  <div class="fl">投げる手<div class="seg" id="pHand"><span class="on" data-v="R">右投げ</span><span data-v="L">左投げ</span></div></div>
+  <label class="fl">身長（cm）<input class="in" id="pH" type="text" inputmode="numeric" placeholder="175"></label>
+  <label class="fl">体重（kg）<input class="in" id="pW" type="text" inputmode="numeric" placeholder="70"></label>
+ </div>
+ <div id="addErr" class="small" style="color:#c00"></div>
+ <div style="flex:1"></div>
+ <button class="pri" id="addOk">登録する</button>
+</section>
+<section class="scr" id="scrP" hidden>
+ <button class="sec2" style="min-height:44px;width:auto;align-self:flex-start;border:0;background:none;font-size:14px" id="pBack">← 選手を選ぶ</button>
+ <div style="display:flex;align-items:center;gap:16px"><div style="width:88px;height:88px;border-radius:14px;background:#ede9fe;color:#4c1d95;font-weight:800;font-size:36px;display:flex;align-items:center;justify-content:center;flex:none" id="pAv"></div>
+  <div style="display:flex;flex-direction:column;gap:4px;min-width:0"><div style="display:flex;align-items:baseline;gap:6px"><span style="font-size:12px;color:#4b5563">背番号</span><span style="font-size:30px;font-weight:800;color:#4c1d95;line-height:1" id="pNo2"></span></div><h1 id="pNm" style="font-size:24px"></h1><div style="font-size:13px;color:#4b5563" id="pInfo"></div></div></div>
+ <div class="card" style="display:flex;flex-direction:column;gap:10px;margin:0" id="pLast"></div>
+ <div class="card" style="display:flex;flex-direction:column;gap:4px;margin:0" id="pHist" hidden></div>
+ <div style="flex:1"></div>
+ <button class="pri" id="pShoot">新しいフォームを取り込む</button>
+</section>
+<section class="scr" id="scr1">
+ <div><h1>1/3 動画を入れる</h1><div class="sub2">横と後ろの動画を、1本ずつ選びます</div></div>
+ <div class="ybox"><div style="font-size:18px;font-weight:800;margin-bottom:4px">動画の入れ方（iPhone）</div>
+  <div>1. 純正カメラの<b>「スロー」</b>で撮っておく（横と後ろ、同じ設定）。<b style="color:#c00">このアプリは、スロー撮影の動画だけに対応しています</b></div>
+  <div>2. 「動画を選ぶ」を押す</div>
+  <div>3. 必ず<b style="color:#c00">「フォトライブラリ」</b>を選ぶ</div>
+  <div style="color:#c00;font-weight:800;margin-top:4px">「ビデオを撮る」は押さない（スローにならないため）</div></div>
+ <details class="card" style="margin:0"><summary style="font-weight:700;font-size:15px;min-height:32px;cursor:pointer">撮り方を見る（カメラの置き場所）</summary>
+  <div style="display:flex;flex-direction:column;gap:12px;margin-top:10px">
+   <div><b style="font-size:14px">① 横：投げる腕の側から真横に置く</b><span id="gMap"></span><div class="small">全身が写るように、投げ終わりまで撮ります。</div></div>
+   <div><b style="font-size:14px">② 後ろ：投手の斜め後ろに置く</b><span id="rMap"></span><div class="small">少し上から撮ると、リリース・胸・腰の向きが見やすくなります。</div></div></div></details>
+ <div class="slot"><div><div class="slotT">① 横の動画</div><div class="small" id="iA">未選択</div></div><label class="pick">動画を選ぶ<input type="file" accept="video/*" id="fA"></label></div>
+ <div class="slot"><div><div class="slotT">② 後ろの動画</div><div class="small" id="iB">未選択</div></div><label class="pick">動画を選ぶ<input type="file" accept="video/*" id="fB"></label></div>
+ <div id="log" class="small">骨格検出を準備中…</div>
+ <div style="flex:1"></div>
+ <button class="pri" id="n1" disabled>次へ：リリースと接地を決める</button>
+ <button class="sec2" id="b1">選手を選ぶ画面に戻る</button>
+</section>
+
+<section class="scr" id="scr2" hidden>
+ <div><h1>2/3 位置を決める</h1><div class="sub2">コマを動かして、その瞬間のボタンを押します</div></div>
+ <div class="card" id="cardA"><b style="font-size:15px">① 横の動画</b></div>
+ <div class="card" id="cardB"><b style="font-size:15px">② 後ろの動画</b></div>
+ <div class="small" style="line-height:1.5">リリース＝ボールが手から離れた瞬間。接地＝前足のスパイクが地面について止まった瞬間（足が地面についた最初のコマ）。決め直すときは、もう一度ボタンを押します。</div>
+ <button class="pri" id="n2" disabled>次へ：分析する</button>
+ <button class="sec2" id="b2">動画を入れ直す</button>
+</section>
+
+<section class="scr" id="scr3" hidden>
+ <div><h1>3/3 分析する</h1><div class="sub2">位置を決めたら、「分析開始」を押します</div></div>
+ <div class="card" style="display:flex;flex-direction:column;gap:6px;font-size:14px;margin:0">
+  <div style="display:flex;justify-content:space-between;align-items:center"><span>投げる手</span><b id="handT">プロフィールのとおり</b><select id="hand" hidden><option value="R">右投げ</option><option value="L">左投げ</option></select></div>
+  <div style="display:flex;justify-content:space-between"><span>横：接地とリリース</span><b id="sumA">未設定</b></div>
+  <div style="display:flex;justify-content:space-between"><span>後ろ：リリース</span><b id="sumB">未設定</b></div></div>
+ <div class="card" id="prog" hidden style="display:flex;flex-direction:column;gap:10px;margin:0"><div style="font-weight:700">分析しています</div><div class="pbar"><div id="pbarIn"></div></div><div id="anLog" style="font-size:13px;color:#4b5563">リリースを決めると使えます。</div><div class="small" style="line-height:1.5">スマホの中だけで分析します。1分ほどかかることがあります。画面を閉じないでください。</div></div>
+ <div id="rdy" class="small"></div>
+ <div id="out"></div>
+ <div style="flex:1"></div>
+ <button class="pri" id="go" disabled>分析開始</button>
+ <button class="sec2" id="b3">位置を決め直す</button>
+</section>
+
+<div id="hid" style="position:absolute;left:-9999px;top:0;width:320px;visibility:hidden">
+ <div class="small" id="need"></div>
+ <div id="syncStage"></div>
+ <input type="range" id="us" min="0" max="1000" value="0" disabled>
+ <button id="play" disabled>▶</button><button id="gR" disabled>R</button>
+ <input type="checkbox" id="skel" checked><div class="small" id="ut"></div>
+</div>
+</div>
+<script src="mp/pose.js"></script>
+<script>
+const $=id=>document.getElementById(id);
+const FPS=30,DT=1/FPS;
+const tmo=(p,ms)=>Promise.race([p,new Promise(r=>setTimeout(r,ms))]); // 返事が来ない処理で画面全体が止まらないように、待つ時間に上限をつける
+const KEYC=[['C','接地']],KEYR=[['R','リリース']];
+let pose=null,poseH=null,ready=false,res=null,resH=null,busy=Promise.resolve();
+const say=m=>{$('log').textContent=m;const e=$('rdy');if(e)e.textContent=m};
+let HEAVY_URL=null; // 大きなモデルは、公開サイトの1ファイル25MBの制限のため2つに分けてあり、読み込むときに1つに戻す
+async function loadHeavy(){if(HEAVY_URL)return;try{const bs=[];for(const n of ['part1','part2']){const r=await fetch('mp/pose_landmark_heavy.'+n+'.txt');if(!r.ok)return;bs.push(await r.arrayBuffer())}HEAVY_URL=URL.createObjectURL(new Blob(bs))}catch(e){}}
+const mkPose=c=>{const p=new Pose({locateFile:f=>(f==='pose_landmark_heavy.tflite'&&HEAVY_URL)?HEAVY_URL:'mp/'+f+(/\.(tflite|binarypb|data)$/.test(f)?'.txt':'')});p.setOptions({modelComplexity:c,smoothLandmarks:false,minDetectionConfidence:.5,minTrackingConfidence:.5});return p};
+const limit=(p,ms)=>Promise.race([p,new Promise((_,j)=>setTimeout(()=>j(new Error('時間切れ')),ms))]);
+let initP=null;
+function initPose(){ // 骨格検出の準備。失敗したら自動でやり直す（最大3回）
+ if(initP)return initP;
+ return initP=(async()=>{
+  let err=null;
+  for(let n=1;n<=3&&!ready;n++){
+   try{say(n>1?'骨格検出の準備をやり直しています…（'+n+'回目）':'骨格検出を準備中…');
+    await loadHeavy();const p=mkPose(2);p.onResults(r=>{res=r;resH=r});await limit(p.initialize(),150000);pose=p;poseH=p;ready=true;say('準備ができました（高精度モデル）。')}
+   catch(e){err=e;say('骨格検出の準備に失敗しました。やり直します…');await new Promise(r=>setTimeout(r,1500))}
+  }
+  if(!ready){say('骨格検出の準備ができませんでした。通信が不安定かもしれません。ページを開き直してください。');initP=null;return false}
+  return true})();
+}
+initPose();
+const SK=[[11,12],[11,23],[12,24],[23,24],[11,13],[13,15],[12,14],[14,16],[23,25],[25,27],[24,26],[26,28],[27,31],[28,32]];
+const work=document.createElement('canvas'),wc=work.getContext('2d');
+async function seek(v,t){if(v.readyState<1)await tmo(new Promise(r=>v.addEventListener('loadedmetadata',r,{once:true})),3000);if(!(v.duration>0))return;return new Promise(r=>{t=Math.max(0,Math.min(v.duration-0.001,t));if(Math.abs(v.currentTime-t)<1e-4){r();return}let to=0;const h=()=>{clearTimeout(to);v.removeEventListener('seeked',h);r()};v.addEventListener('seeked',h);to=setTimeout(h,2500);v.currentTime=t})}
+async function drawSkel(P,drawOn){ // drawOn: 骨格を描くか
+ const v=P.v,c=P.cv,x=c.getContext('2d');x.clearRect(0,0,c.width,c.height);
+ if(!drawOn||!ready)return;
+ const sc=Math.min(1,640/Math.max(v.videoWidth,v.videoHeight));const W=Math.round(v.videoWidth*sc),H=Math.round(v.videoHeight*sc);
+ work.width=W;work.height=H;wc.drawImage(v,0,0,W,H);res=null;
+ try{await tmo(pose.send({image:work}),8000)}catch(e){return}
+ if(!res||!res.poseLandmarks)return;
+ c.width=W;c.height=H;const l=res.poseLandmarks.map(p=>({x:p.x*W,y:p.y*H}));
+ x.strokeStyle='#fff';x.lineWidth=Math.max(2,W/220);x.lineCap='round';
+ for(const[a,b]of SK){x.beginPath();x.moveTo(l[a].x,l[a].y);x.lineTo(l[b].x,l[b].y);x.stroke()}
+ x.fillStyle='#ffb400';for(const j of [11,12,13,14,15,16,23,24,25,26,27,28]){x.beginPath();x.arc(l[j].x,l[j].y,Math.max(3,W/160),0,7);x.fill()}
+}
+// iPhoneで黒い画面になるのを防ぐ：読み込みを待ち、一度だけ再生→停止して最初のコマを出す
+async function warm(v){
+ if(v.readyState<2)await Promise.race([new Promise(r=>v.addEventListener('loadeddata',r,{once:true})),new Promise(r=>setTimeout(r,4000))]);
+ try{v.muted=true;await tmo(v.play(),1500);v.pause()}catch(e){try{v.pause()}catch(_){}}
+ await new Promise(r=>{const h=()=>{v.removeEventListener('seeked',h);r()};v.addEventListener('seeked',h);v.currentTime=0.001;setTimeout(r,1500)});
+}
+function mkPanel(card,name,id,KEYS){
+ const P={name,id,KEYS,m:{},v:document.createElement('video'),cv:document.createElement('canvas')};
+ P.v.playsInline=true;P.v.muted=true;P.v.preload='auto';
+ card.insertAdjacentHTML('beforeend',`<div class="stage" id="st${id}"></div>
+ <input type="range" id="s${id}" min="0" max="0" value="0" disabled>
+ <div class="row"><button class="sec" data-d="-10">◀◀ 10コマ</button><button class="sec" data-d="-1">◀ 1コマ</button><button class="sec" data-d="1">1コマ ▶</button><button class="sec" data-d="10">10コマ ▶▶</button></div>
+ <div class="mk" id="mk${id}"></div><div id="ch${id}" style="margin-top:6px"></div>`);
+ $('st'+id).append(P.v,P.cv);
+ const mk=$('mk'+id);
+ P.KEYS.forEach(([k,n])=>{const b=document.createElement('button');b.textContent=n+'を決める';b.id='b'+id+k;b.disabled=true;
+  b.onclick=async()=>{if(P.run)await tmo(P.run,3000);P.m[k]=(P.cur!=null?Math.max(0,Math.min(P.v.duration,P.cur)):P.v.currentTime);chips(P);check()};mk.append(b)});
+ $('f'+id).onchange=async e=>{const f=e.target.files[0];if(!f)return;
+  $('i'+id).textContent='読み込み中…';updNav();
+  const ok_=await new Promise(r=>{P.v.onloadedmetadata=()=>r(true);P.v.onerror=()=>r(false);P.v.src=URL.createObjectURL(f);P.v.load()});
+  if(!ok_||!(P.v.duration>0)){$('i'+id).textContent='この動画は読み込めませんでした。別の動画（mp4/mov）で試してください。';return}
+  await warm(P.v);P.vis=0;
+  P.m={};const n=Math.floor(P.v.duration*FPS);$('s'+id).max=n-1;$('s'+id).value=0;$('s'+id).disabled=false;
+  P.KEYS.forEach(([k])=>$('b'+id+k).disabled=false);$('i'+id).textContent='選択済み（'+P.v.duration.toFixed(1)+'秒）';
+  P.cv.width=P.v.videoWidth;P.cv.height=P.v.videoHeight;await go(P,0);chips(P);check()};
+ $('s'+id).oninput=e=>go(P,+e.target.value*DT);
+ card.querySelectorAll('[data-d]').forEach(b=>b.onclick=()=>{const s=$('s'+id);const n=Math.max(0,Math.min(+s.max,+s.value+ +b.dataset.d));s.value=n;go(P,n*DT)});
+ return P;
+}
+let pending=null;
+function go(P,t){ // 動かしている間は、最後に止まった位置だけを表示する（途中のコマは飛ばす）。骨格は止まってから描く
+ P.cur=t;P.want=t;try{P.cv.getContext('2d').clearRect(0,0,P.cv.width,P.cv.height)}catch(e){}
+ if(P.run)return P.run;
+ const loop=async()=>{for(let n=0;n<200;n++){const w=P.want;await seek(P.v,w);if(P.v.readyState<2)await Promise.race([new Promise(r=>P.v.addEventListener('loadeddata',r,{once:true})),new Promise(r=>setTimeout(r,1500))]);if(Math.abs(P.v.currentTime-w)>0.05){await seek(P.v,w+0.0007)} // iPhoneで移動の合図が来ないことがあるので、ずれていたらもう1回
+  if(P.want!==w)continue;await drawSkel(P,$('skel').checked);if(P.want===w)break}};
+ return P.run=busy=busy.then(async()=>{try{await tmo(loop(),12000)}catch(e){}finally{P.run=null}})}
+function chips(P){$('ch'+P.id).innerHTML=P.KEYS.map(([k,n])=>{const b=$('b'+P.id+k);b.classList.toggle('done',P.m[k]!=null);return '<span class="chip">'+n+'：'+(P.m[k]!=null?Math.round(P.m[k]*FPS)+'コマ':'未設定')+'</span>'}).join('')}
+const A=mkPanel($('cardA'),'横','A',[['C','接地'],['R','リリース']]),B=mkPanel($('cardB'),'後ろ','B',[['R','リリース']]);
+
+// ---- 3つの画面（1/3 動画 → 2/3 位置 → 3/3 分析） ----
+const SCRS=['scrM','scrAdd','scrP','scr1','scr2','scr3'];
+function show(id){SCRS.forEach(i=>{$(i).hidden=(i!==id)});const n=['scr1','scr2','scr3'].indexOf(id)+1;$('stepbar').hidden=!n;if(n)[...$('stepbar').children].forEach((e,i)=>e.classList.toggle('on',i<n));window.scrollTo(0,0);if(n===2&&ok_loaded()){[A,B].forEach(P=>{if(P.v.src){if(!P.vis){P.vis=1;busy=busy.then(()=>tmo(warm(P.v),4000))} // 隠れていた間に描かれなかった動画を、見える状態で起こし直す
+ go(P,P.cur!=null?P.cur:0)}})}}
+function setScr(n){show('scr'+n)}
+function ok_loaded(){return A.v.src&&B.v.src&&A.v.duration>0&&B.v.duration>0}
+function updNav(){
+ const okC=A.m.C!=null&&A.m.R!=null&&A.m.C<A.m.R;
+ $('n1').disabled=!ok_loaded();$('n2').disabled=!(B.m.R!=null&&okC);
+ $('sumA').textContent=(A.m.C!=null&&A.m.R!=null)?'設定済み':'未設定';$('sumB').textContent=B.m.R!=null?'設定済み':'未設定';
+ $('go').disabled=!(B.m.R!=null&&okC&&(A.m.R-A.m.C)>=0.4)||analyzing; // スロー撮影のみ（接地〜リリースが0.4秒以上）
+}
+$('n1').onclick=()=>setScr(2);$('n2').onclick=()=>setScr(3);$('b2').onclick=()=>setScr(1);$('b3').onclick=()=>setScr(2);
+new MutationObserver(()=>{const m=/(\d+)%/.exec($('anLog').textContent);if(m)$('pbarIn').style.width=m[1]+'%'}).observe($('anLog'),{childList:true,characterData:true,subtree:true});
+
+const GUIDE={"GR": ["<svg viewBox=\"0 0 300 300\" width=\"290\" height=\"290\" role=\"img\" aria-label=\"全身を枠に入れるガイド\"><rect x=\"20\" y=\"20\" width=\"260\" height=\"260\" fill=\"none\" stroke=\"#fbbf24\" stroke-width=\"2\" stroke-dasharray=\"8 6\"/><g stroke=\"#ffffff\" stroke-width=\"4\" fill=\"none\" stroke-linecap=\"round\"><circle cx=\"139\" cy=\"57\" r=\"13\"/><path d=\"M159 78L115 84M170 164L138 166M159 78L170 164M115 84L138 166M159 78L186 66L190 94M115 84L93 86L81 86M170 164L219 186L251 243L275 247M138 166L92 204L49 228L25 236\"/></g></svg>", "<svg viewBox=\"0 0 300 150\" width=\"100%\" height=\"150\" role=\"img\" aria-label=\"カメラを置く位置の図（上から見た図）\"><rect x=\"0\" y=\"0\" width=\"300\" height=\"150\" rx=\"8\" fill=\"#ecfdf5\"/><path d=\"M136 38L164 38L164 24L150 14L136 24Z\" fill=\"#fff\" stroke=\"#6b7280\" stroke-width=\"2\"/><text x=\"176\" y=\"30\" font-size=\"12\" fill=\"#374151\">ホームベース</text><circle cx=\"150\" cy=\"92\" r=\"14\" fill=\"#1d4ed8\"/><text x=\"170\" y=\"96\" font-size=\"12\" fill=\"#374151\">投手</text><path d=\"M150 72L150 46\" stroke=\"#1d4ed8\" stroke-width=\"3\" fill=\"none\"/><path d=\"M144 54L150 44L156 54\" stroke=\"#1d4ed8\" stroke-width=\"3\" fill=\"none\"/><rect x=\"236\" y=\"82\" width=\"30\" height=\"20\" rx=\"4\" fill=\"#111827\"/><circle cx=\"251\" cy=\"92\" r=\"5\" fill=\"#fbbf24\"/><path d=\"M236 92L170 92\" stroke=\"#b45309\" stroke-width=\"2\" stroke-dasharray=\"5 4\" fill=\"none\"/><text x=\"232\" y=\"118\" font-size=\"12\" font-weight=\"700\" fill=\"#92400e\">カメラ</text></svg>"], "GL": ["<svg viewBox=\"0 0 300 300\" width=\"290\" height=\"290\" role=\"img\" aria-label=\"全身を枠に入れるガイド\"><rect x=\"20\" y=\"20\" width=\"260\" height=\"260\" fill=\"none\" stroke=\"#fbbf24\" stroke-width=\"2\" stroke-dasharray=\"8 6\"/><g stroke=\"#ffffff\" stroke-width=\"4\" fill=\"none\" stroke-linecap=\"round\"><circle cx=\"161\" cy=\"57\" r=\"13\"/><path d=\"M141 78L185 84M130 164L162 166M141 78L130 164M185 84L162 166M141 78L114 66L110 94M185 84L207 86L219 86M130 164L81 186L49 243L25 247M162 166L208 204L251 228L275 236\"/></g></svg>", "<svg viewBox=\"0 0 300 150\" width=\"100%\" height=\"150\" role=\"img\" aria-label=\"カメラを置く位置の図（上から見た図）\"><rect x=\"0\" y=\"0\" width=\"300\" height=\"150\" rx=\"8\" fill=\"#ecfdf5\"/><path d=\"M136 38L164 38L164 24L150 14L136 24Z\" fill=\"#fff\" stroke=\"#6b7280\" stroke-width=\"2\"/><text x=\"176\" y=\"30\" font-size=\"12\" fill=\"#374151\">ホームベース</text><circle cx=\"150\" cy=\"92\" r=\"14\" fill=\"#1d4ed8\"/><text x=\"170\" y=\"96\" font-size=\"12\" fill=\"#374151\">投手</text><path d=\"M150 72L150 46\" stroke=\"#1d4ed8\" stroke-width=\"3\" fill=\"none\"/><path d=\"M144 54L150 44L156 54\" stroke=\"#1d4ed8\" stroke-width=\"3\" fill=\"none\"/><rect x=\"34\" y=\"82\" width=\"30\" height=\"20\" rx=\"4\" fill=\"#111827\"/><circle cx=\"49\" cy=\"92\" r=\"5\" fill=\"#fbbf24\"/><path d=\"M64 92L130 92\" stroke=\"#b45309\" stroke-width=\"2\" stroke-dasharray=\"5 4\" fill=\"none\"/><text x=\"30\" y=\"118\" font-size=\"12\" font-weight=\"700\" fill=\"#92400e\">カメラ</text></svg>"], "RR": ["<svg viewBox=\"0 0 300 300\" width=\"290\" height=\"290\" role=\"img\" aria-label=\"全身を枠に入れるガイド\"><rect x=\"20\" y=\"20\" width=\"260\" height=\"260\" fill=\"none\" stroke=\"#fbbf24\" stroke-width=\"2\" stroke-dasharray=\"8 6\"/><g stroke=\"#ffffff\" stroke-width=\"4\" fill=\"none\" stroke-linecap=\"round\"><circle cx=\"118\" cy=\"41\" r=\"18\"/><path d=\"M93 79L149 63M119 154L151 151M93 79L119 154M149 63L151 151M93 79L87 126L96 112M149 63L185 54L213 27M119 154L114 158L120 206L119 209M151 151L157 208L147 259L140 277\"/></g></svg>", "<svg viewBox=\"0 0 300 150\" width=\"100%\" height=\"150\" role=\"img\" aria-label=\"カメラを置く位置の図（上から見た図）\"><rect x=\"0\" y=\"0\" width=\"300\" height=\"150\" rx=\"8\" fill=\"#ecfdf5\"/><path d=\"M136 38L164 38L164 24L150 14L136 24Z\" fill=\"#fff\" stroke=\"#6b7280\" stroke-width=\"2\"/><text x=\"176\" y=\"30\" font-size=\"12\" fill=\"#374151\">ホームベース</text><circle cx=\"150\" cy=\"92\" r=\"14\" fill=\"#1d4ed8\"/><text x=\"170\" y=\"96\" font-size=\"12\" fill=\"#374151\">投手</text><path d=\"M150 72L150 46\" stroke=\"#1d4ed8\" stroke-width=\"3\" fill=\"none\"/><path d=\"M144 54L150 44L156 54\" stroke=\"#1d4ed8\" stroke-width=\"3\" fill=\"none\"/><rect x=\"185\" y=\"122\" width=\"30\" height=\"20\" rx=\"4\" fill=\"#111827\"/><circle cx=\"200\" cy=\"132\" r=\"5\" fill=\"#fbbf24\"/><path d=\"M192 124L160 104\" stroke=\"#b45309\" stroke-width=\"2\" stroke-dasharray=\"5 4\" fill=\"none\"/><text x=\"222\" y=\"138\" font-size=\"12\" font-weight=\"700\" fill=\"#92400e\">カメラ</text></svg>"], "RL": ["<svg viewBox=\"0 0 300 300\" width=\"290\" height=\"290\" role=\"img\" aria-label=\"全身を枠に入れるガイド\"><rect x=\"20\" y=\"20\" width=\"260\" height=\"260\" fill=\"none\" stroke=\"#fbbf24\" stroke-width=\"2\" stroke-dasharray=\"8 6\"/><g stroke=\"#ffffff\" stroke-width=\"4\" fill=\"none\" stroke-linecap=\"round\"><circle cx=\"182\" cy=\"41\" r=\"18\"/><path d=\"M207 79L151 63M181 154L149 151M207 79L181 154M151 63L149 151M207 79L213 126L204 112M151 63L115 54L87 27M181 154L186 158L180 206L181 209M149 151L143 208L153 259L160 277\"/></g></svg>", "<svg viewBox=\"0 0 300 150\" width=\"100%\" height=\"150\" role=\"img\" aria-label=\"カメラを置く位置の図（上から見た図）\"><rect x=\"0\" y=\"0\" width=\"300\" height=\"150\" rx=\"8\" fill=\"#ecfdf5\"/><path d=\"M136 38L164 38L164 24L150 14L136 24Z\" fill=\"#fff\" stroke=\"#6b7280\" stroke-width=\"2\"/><text x=\"176\" y=\"30\" font-size=\"12\" fill=\"#374151\">ホームベース</text><circle cx=\"150\" cy=\"92\" r=\"14\" fill=\"#1d4ed8\"/><text x=\"170\" y=\"96\" font-size=\"12\" fill=\"#374151\">投手</text><path d=\"M150 72L150 46\" stroke=\"#1d4ed8\" stroke-width=\"3\" fill=\"none\"/><path d=\"M144 54L150 44L156 54\" stroke=\"#1d4ed8\" stroke-width=\"3\" fill=\"none\"/><rect x=\"85\" y=\"122\" width=\"30\" height=\"20\" rx=\"4\" fill=\"#111827\"/><circle cx=\"100\" cy=\"132\" r=\"5\" fill=\"#fbbf24\"/><path d=\"M108 124L140 104\" stroke=\"#b45309\" stroke-width=\"2\" stroke-dasharray=\"5 4\" fill=\"none\"/><text x=\"-40\" y=\"138\" font-size=\"12\" font-weight=\"700\" fill=\"#92400e\">カメラ（少し上から）</text></svg>"]};
+function drawGuide(){const h=PL[CUR].hand;$('gMap').innerHTML=GUIDE['G'+h][1];$('rMap').innerHTML=GUIDE['R'+h][1]}
+// ---- 選手（この端末のなかだけに保存） ----
+// 書き出し／読み込み
+const entTs=e=>{const m=String(e.date).split('/').map(Number),t=String(e.tm||'0:0').split(':').map(Number);return new Date(m[0],(m[1]||1)-1,m[2]||1,t[0]||0,t[1]||0).getTime()};
+async function exportData(){
+ const msg=$('dataMsg');msg.style.color='#047857';
+ if(!PL.length){msg.style.color='#b45309';msg.textContent='書き出す選手がいません。';return}
+ const d=new Date(),stamp=d.getFullYear()+('0'+(d.getMonth()+1)).slice(-2)+('0'+d.getDate()).slice(-2),name='formmetrix_'+stamp+'.json';
+ const blob=new Blob([JSON.stringify({app:'FORMMETRIX',v:1,exported:d.toISOString(),players:PL})],{type:'application/json'});
+ let dls=null;try{dls=(window.claude&&window.claude.use)?await window.claude.use('downloads'):null}catch(e){dls=null}
+ if(dls){ // Claudeの画面の中では、保存の機能を使う（普通のダウンロードは効かないため）
+  try{await dls.save({filename:name,data:blob});msg.textContent='書き出しました（'+PL.length+'人）。保存したファイルを、なくさない場所に置いてください。'}
+  catch(e){const c=e&&e.code;msg.style.color='#b45309';msg.textContent=c==='declined'?'書き出しをやめました。':(c==='host_unavailable'||c==='unavailable')?'このアプリ（画面）では、ファイルを保存できません。ブラウザやパソコンで開いて、書き出してください。':'書き出せませんでした（'+(c||'エラー')+'）。'}
+  return}
+ try{const f=new File([blob],name,{type:'application/json'});
+  if(navigator.canShare&&navigator.canShare({files:[f]})){await navigator.share({files:[f],title:'FORMMETRIXのデータ'});msg.textContent='書き出しました（'+PL.length+'人）。「ファイル」に保存するなど、なくさない場所に置いてください。';return}}catch(e){if(e&&e.name==='AbortError')return}
+ const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download=name;document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(a.href),4000);
+ msg.textContent='書き出しました（'+PL.length+'人）。ダウンロードされたファイルを、なくさない場所に置いてください。';
+}
+async function importData(file){
+ const msg=$('dataMsg');msg.style.color='#b45309';
+ let o;try{o=JSON.parse(await file.text())}catch(e){msg.textContent='ファイルを読めませんでした。このアプリで書き出したファイルを選んでください。';return}
+ if(!o||o.app!=='FORMMETRIX'||!Array.isArray(o.players)||o.players.some(p=>!p||typeof p.name!=='string')){msg.textContent='このアプリで書き出したファイルではないようです。';return}
+ let add=0,merge=0,newR=0;
+ for(const q of o.players){const p0=fixP(JSON.parse(JSON.stringify(q)));if(!Array.isArray(p0.hist))p0.hist=[];
+  const ex=PL.find(p=>p.name===p0.name&&String(p.no||'')===String(p0.no||''));
+  if(!ex){PL.push(p0);add++;continue}
+  // 同じ選手：結果を日付と時刻でまとめる（同じ日時のものは1つにする）
+  const have=new Set(ex.hist.map(e=>e.date+' '+(e.tm||'')));let n=0;
+  for(const e of p0.hist)if(!have.has(e.date+' '+(e.tm||''))){ex.hist.push(e);n++}
+  ex.hist.sort((a,b)=>entTs(b)-entTs(a));ex.hist.length=Math.min(ex.hist.length,HMAX);if(n){merge++;newR+=n}}
+ saveP();drawList();msg.style.color='#047857';
+ msg.textContent='読み込みました。新しい選手 '+add+'人、結果を足した選手 '+merge+'人（結果 '+newR+'件）。';
+}
+
+let PL=[],CUR=-1;
+const fixP=p=>{if(!p.hist)p.hist=p.last?[p.last]:[];delete p.last;Object.defineProperty(p,'last',{get(){return this.hist[0]||null},configurable:true,enumerable:false});return p}; // 結果は hist に新しい順で残し、last は先頭を指す（保存は hist だけ）
+try{PL=JSON.parse(localStorage.getItem('fm_players')||'[]').map(fixP)}catch(e){PL=[]}
+const HMAX=10; // 残す回数
+const saveP=()=>{ // 容量があふれたら、古い結果のコマ写真から順に捨てて保存し直す（数値と判定は残す）
+ for(const keep of [99,5,3,2,1,0]){try{const o=JSON.stringify(PL,(k,v)=>k==='imgs'?undefined:v===undefined?undefined:v);
+   const full=JSON.stringify(PL.map(p=>({...p,hist:p.hist.map((h,n)=>n<keep?h:JSON.parse(JSON.stringify(h,(k,v)=>k==='imgs'?undefined:v)))})));
+   localStorage.setItem('fm_players',full);return}catch(e){}}
+};
+const esc=t=>String(t).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+function drawList(){
+ $('plist').innerHTML=PL.length?PL.map((p,i)=>{const k=p.last&&p.last.r?rankOf(p.last.r):null;
+  const rk=k?'<div class="rk"><b style="background:'+k.col+'">'+k.rk+'</b><i>'+esc(p.last.date.replace(/^\d+\//,''))+'</i></div>':(p.last?'<div class="rk"><i>解析あり</i></div>':'<div class="rk"><i>未解析</i></div>');
+  return '<div class="pl" data-i="'+i+'"><div class="av">'+esc((p.no||p.name).slice(0,2))+'</div><div class="mid"><div class="nm">'+esc(p.name)+'</div><div class="tags"><span class="tg">'+(p.hand=='R'?'右投げ':'左投げ')+'</span><span class="tg">'+p.h+'cm</span><span class="tg">'+p.w+'kg</span></div></div>'+rk+'<span class="go">›</span></div>'}).join('')
+ :'<div class="empty"><div style="font-size:34px">⚾</div><b>まだ選手がいません</b>下の「選手を追加」から、身長・体重・投げる手を登録します。<br>登録した情報は、この端末の中だけに保存されます。</div>';
+ $('plist').querySelectorAll('.pl').forEach(e=>e.onclick=()=>openP(+e.dataset.i));
+ $('plCnt').textContent=PL.length?'登録 '+PL.length+'人。選ぶと、前回の結果と撮影の画面に進みます':'最初に、選手を登録します';
+}
+function openP(i){
+ CUR=i;const p=PL[i];
+ $('pAv').textContent=(p.no||p.name).slice(0,2);$('pNo2').textContent=p.no||'-';$('pNm').textContent=p.name;$('pInfo').textContent=(p.hand=='R'?'右投げ':'左投げ')+'・'+p.h+'cm・'+p.w+'kg';
+ $('pLast').innerHTML=p.last?'<div style="display:flex;justify-content:space-between;align-items:baseline"><b style="font-size:15px">最新の結果</b><span style="font-size:12px;color:#4b5563">'+esc(p.last.date)+'</span></div>'+(p.last.r?rankHTML(p.last.r,true):'')+[1,2,3,4,5,6].map(k=>{const w=WORD[p.last.c[k]];return '<div class="vr"'+(p.last.r?' onclick="CURR=PL[CUR].last.r;showDetail('+k+')" style="cursor:pointer;min-height:40px;border-top:1px solid #e5e7eb"':'')+'><span>'+k+'. '+Q.find(y=>y[0]==String(k))[1]+'</span><span style="display:flex;align-items:center;gap:6px"><em style="background:'+w[1]+'22;color:'+w[1]+'">'+w[0]+'</em>'+(p.last.r?'<span style="color:#9ca3af">›</span>':'')+'</span></div>'}).join('')+(p.last.r?'<button class="sec2" style="min-height:44px" onclick="showResult(PL[CUR].last.r)">レーダーチャートで見る</button><div class="small">項目を押すと、くわしい説明が開きます。</div>':'<div class="small">もう一度分析すると、項目を押してくわしく見られます。</div>'):'<b style="font-size:15px">前回の結果</b><div style="font-size:13px;color:#4b5563">まだ解析がありません。最初のフォームを撮りましょう。</div>';
+ const H=p.hist.slice(1);$('pHist').hidden=!H.length;
+ $('pHist').innerHTML=H.length?'<b style="font-size:15px">過去の結果（'+H.length+'回分）</b><div style="font-size:12px;color:#4b5563;margin-bottom:4px">押すと、そのときの結果とコマの写真が開きます。最大'+HMAX+'回まで残り、古いものから消えます。</div>'+H.map((h,n)=>{const k=h.r?rankOf(h.r):null;
+  return '<div'+(h.r?' onclick="showResult(PL[CUR].hist['+(n+1)+'].r)" style="cursor:pointer;':' style="')+'display:flex;align-items:center;gap:10px;min-height:48px;border-top:1px solid #e5e7eb"><span style="flex:1;font-size:14px;font-weight:700">'+esc(h.date)+(h.tm?' <span style="font-weight:400;color:#6b7280;font-size:12px">'+h.tm+'</span>':'')+'</span>'+(k?'<span style="width:32px;height:32px;border-radius:9px;background:'+k.col+';color:#fff;font-weight:800;font-size:19px;display:flex;align-items:center;justify-content:center">'+k.rk+'</span>':'<span style="font-size:12px;color:#6b7280">ランクなし</span>')+(h.r?'<span style="color:#9ca3af">›</span>':'')+'</div>'}).join(''):'';
+ document.querySelectorAll('.pn').forEach(e=>e.textContent=p.name);
+ show('scrP');
+}
+function resetWiz(){
+ [A,B].forEach(P=>{P.m={};P.cur=null;try{P.v.removeAttribute('src');P.v.load()}catch(e){}});
+ ['fA','fB'].forEach(i=>{$(i).value=''});$('iA').textContent='未選択';$('iB').textContent='未選択';
+ [['sA'],['sB']].forEach(([i])=>{$(i).max=0;$(i).value=0;$(i).disabled=true});
+ chips(A);chips(B);$('prog').hidden=true;$('out').innerHTML='';$('anLog').textContent='リリースと接地を決めると使えます。';$('pbarIn').style.width='0%';
+ ['A','B'].forEach(id=>(id=='A'?['C','R']:['R']).forEach(k=>$('b'+id+k).disabled=true));
+ if(AN)AN.r=null;updNav();
+}
+$('addBtn').onclick=()=>{['pName','pNo','pH','pW'].forEach(i=>$(i).value='');$('addErr').textContent='';show('scrAdd')};
+$('addBack').onclick=()=>{drawList();show('scrM')};
+$('pHand').querySelectorAll('span').forEach(e=>e.onclick=()=>{$('pHand').querySelectorAll('span').forEach(x=>x.classList.toggle('on',x===e))});
+$('addOk').onclick=()=>{
+ const n=$('pName').value.trim(),h=+$('pH').value,w=+$('pW').value;
+ if(!n){$('addErr').textContent='名前を入れてください。';return}
+ if(!(h>=100&&h<=220)){$('addErr').textContent='身長は100〜220の数字（cm）で入れてください。';return}
+ if(!(w>=20&&w<=200)){$('addErr').textContent='体重は20〜200の数字（kg）で入れてください。';return}
+ PL.push(fixP({name:n,no:$('pNo').value.trim(),hand:$('pHand').querySelector('.on').dataset.v,h,w,hist:[]}));saveP();drawList();show('scrM')};
+$('pBack').onclick=()=>{drawList();show('scrM')};
+$('pShoot').onclick=()=>{drawGuide();startWiz()};
+function startWiz(){resetWiz();const p=PL[CUR];$('hand').value=p.hand;$('handT').textContent=(p.hand=='R'?'右投げ':'左投げ')+'（プロフィールのとおり）';show('scr1')}
+$('b1').onclick=()=>{drawList();show('scrM')};
+// ---- 同時再生 ----
+let ok=false,U=0,umin=0,umax=0,playing=false;
+const rate=()=>1;
+function check(){
+ ok=A.m.R!=null&&B.m.R!=null;const okC=A.m.C!=null&&A.m.R!=null&&A.m.C<A.m.R,fast=okC&&(A.m.R-A.m.C)<0.4; // スロー撮影なら接地〜リリースは0.5秒以上に引き延ばされる（通常の速さだと約0.1〜0.2秒）
+
+ $('need').textContent=ok?'準備できました。リリースを0秒として、前後に動かせます。':'横と後ろの、リリースの瞬間を決めると使えます。';$('go').disabled=!(ok&&okC&&!fast);$('anLog').textContent=!ok?'リリースを決めると使えます。':fast?'接地からリリースまでが短すぎます（'+(A.m.R-A.m.C).toFixed(2)+'秒）。スローで撮った動画ではないようです。純正カメラの「スロー」で撮り直してください。接地の位置が違うときは、決め直してください。':okC?'「分析開始」を押すと、6項目を調べます。':'横の動画で「接地を決める」を押すと、分析できます。';
+ ['play','gR','us'].forEach(i=>$(i).disabled=!ok);
+ updNav();
+ if(ok)setupSync();
+}
+async function setupSync(){
+ const r=rate();
+ umin=-Math.min(2.5,A.m.R,B.m.R/r);umax=Math.min(1.0,A.v.duration-A.m.R,(B.v.duration-B.m.R)/r);
+ $('us').min=Math.round(umin*1000);$('us').max=Math.round(umax*1000);
+ if(!$('syncStage').firstChild){
+  ['横','後ろ'].forEach((n,i)=>{const d=document.createElement('div');d.className='stage';d.innerHTML='<span class="tag">'+n+'</span>';
+   const v2=[A,B][i];d.append(v2.v2=document.createElement('video'),v2.c2=document.createElement('canvas'));v2.v2.playsInline=true;v2.v2.muted=true;v2.v2.preload='auto';$('syncStage').append(d)});
+ }
+ for(const P of [A,B])if(P.v2.src!==P.v.src){P.v2.src=P.v.src;P.v2.load();await new Promise(r=>{if(P.v2.readyState>=1)r();else P.v2.addEventListener('loadedmetadata',r,{once:true})});await warm(P.v2)}
+ U=Math.max(umin,Math.min(umax,U));showU(U);
+}
+function mapT(P,u){return P.m.R+u*(P===B?rate():1)} // リリースを0として、横は等速、後ろは速さの比をかける
+let analyzing=false; // 分析中は、③の再生や骨格の描画を止める（同じ動画と骨格モデルを取り合わないため）
+async function showU(u){
+ if(analyzing)return;
+ U=u;$('us').value=Math.round(u*1000);
+ $('ut').textContent=(u<-0.0005?'リリースの '+(-u).toFixed(2)+'秒前':u>0.0005?'リリースの '+u.toFixed(2)+'秒後':'リリースの瞬間');
+ busy=busy.then(async()=>{
+  for(const P of [A,B]){await seek(P.v2,mapT(P,u));P.c2.width=P.v.videoWidth;P.c2.height=P.v.videoHeight;P.c2.style.cssText='position:absolute;left:0;top:0;width:100%;height:100%;pointer-events:none';
+   await drawSkel({v:P.v2,cv:P.c2},$('skel').checked)}
+ });
+ return busy;
+}
+
+// ---- 分析 ----
+const Q=[['1','前に体重を運べているか'],['2','前足でブレーキできているか（膝の動き）'],['3','前足の膝が伸びて、体を受け止められているか（膝の角度）'],['4','体が開かず、回転がつながり、バランスよく投げられているか'],['5','腕が間に合っているか'],['6','腕が胸を張るように前に持っていけているか']];
+const WORD={ok:['できている','#2a9d57'],mid:['もう少し','#e0a020'],ng:['直したい','#d04040'],na:['判定できない','#888']};
+let AN=null;
+const deg=r=>r*180/Math.PI;
+const angle3=(a,b,c)=>{const u=[a.x-b.x,a.y-b.y],w=[c.x-b.x,c.y-b.y];return deg(Math.acos(Math.max(-1,Math.min(1,(u[0]*w[0]+u[1]*w[1])/(Math.hypot(...u)*Math.hypot(...w)+1e-9))))) };
+async function poseAt(v,t,H){
+ await seek(v,t);const inst=(H&&poseH)?poseH:pose,heavy=inst===poseH;
+ const sc=Math.min(1,640/Math.max(v.videoWidth,v.videoHeight));const W=Math.round(v.videoWidth*sc),Hh=Math.round(v.videoHeight*sc);
+ work.width=W;work.height=Hh;wc.drawImage(v,0,0,W,Hh);if(heavy)resH=null;else res=null;
+ try{await inst.send({image:work})}catch(e){return null}
+ const q=heavy?resH:res;
+ if(!q||!q.poseLandmarks)return null;
+ return {l:q.poseLandmarks.map(p=>({x:p.x*W,y:p.y*Hh})),w:q.poseWorldLandmarks||null};
+}
+function torsion(o,R){ // 腰の向きと肩の向きの差。プラス＝腰が先に回っている（良い）
+ if(!o||!o.w)return null;const w=o.w;
+ const ha=Math.atan2(w[24].z-w[23].z,w[24].x-w[23].x),sa=Math.atan2(w[12].z-w[11].z,w[12].x-w[11].x);
+ let d=deg(ha-sa);while(d>180)d-=360;while(d<-180)d+=360;return R?d:-d;
+}
+async function runAnalysis(){
+ if(!ready){$('anLog').textContent='骨格検出の準備ができるのを待っています…';await (initP||initPose());if(!ready){$('anLog').textContent='骨格検出の準備ができませんでした。ページを開き直してください。';return}}
+ const R=$('hand').value=='R',v=A.v2,tR=A.m.R;
+ const t0=Math.max(0,tR-9),n=Math.floor((Math.min(v.duration-0.01,tR+0.3)-t0)*FPS);
+ const LM=new Array(n+1).fill(null),TT=[];for(let i=0;i<=n;i++)TT.push(t0+i*DT);
+ const iC=Math.round((A.m.C-t0)*FPS),hStart=Math.max(0,iC-3);
+ // 広い範囲は軽いモデルで3コマごと（足上げの位置を探すため）。接地〜リリースは高精度モデルで全部のコマ
+ for(let i=0;i<hStart;i+=3){const o=await poseAt(v,TT[i],false);LM[i]=o?o.l:null;
+  if(i%12==0)$('anLog').textContent='横の骨格を調べています（広い範囲）… '+Math.round(i/n*100)+'%'}
+ for(let i=hStart;i<=n;i++){const o=await poseAt(v,TT[i],true);LM[i]=o?o.l:null;
+  if(i%3==0)$('anLog').textContent='横の骨格を調べています（高精度）… '+Math.round(i/n*100)+'%'}
+ {let prev=null;for(let i=0;i<=n;i++){if(LM[i])prev=LM[i];else if(prev&&i<hStart)LM[i]=prev}}
+ let last=null;for(let i=0;i<LM.length;i++){if(LM[i])last=LM[i];else LM[i]=last}
+ last=null;for(let i=LM.length-1;i>=0;i--){if(LM[i])last=LM[i];else LM[i]=last}
+ if(!LM[0]){$('anLog').textContent='骨格が見つかりませんでした。全身が写った動画で試してください。';return}
+ AN={LM,TT,R,t0,tR,cOff:0};
+ findContact(AN);AN.auto=iC;{const F2=R?27:28;let l=0;for(let i=0;i<iC;i++)if(LM[i][F2].y<LM[l][F2].y)l=i;AN.lift=l}await finish();
+}
+function findContact(a){
+ const {LM,R}=a,F=R?[23,25,27,31]:[24,26,28,32];
+ const mid=(p,q)=>({x:(p.x+q.x)/2,y:(p.y+q.y)/2});
+ const trunk=LM.map(l=>Math.hypot(mid(l[11],l[12]).x-mid(l[23],l[24]).x,mid(l[11],l[12]).y-mid(l[23],l[24]).y)).sort((x,y)=>x-y)[Math.floor(LM.length/2)]||1;
+ a.trunk=trunk;
+ const sp=LM.map((l,i)=>i?(Math.hypot(l[F[2]].x-LM[i-1][F[2]].x,l[F[2]].y-LM[i-1][F[2]].y)+Math.hypot(l[F[3]].x-LM[i-1][F[3]].x,l[F[3]].y-LM[i-1][F[3]].y))/trunk:0);
+ const sm=sp.map((_,i)=>{let s=0,c=0;for(let k=-2;k<=2;k++)if(sp[i+k]!=null){s+=sp[i+k];c++}return s/c});
+ const iR=Math.max(1,Math.min(LM.length-1,Math.round((a.tR-a.t0)*FPS))),lo=Math.max(1,iR-Math.round(2.0*FPS));
+ let mx=0;for(let i=lo;i<iR-2;i++)mx=Math.max(mx,sm[i]);
+ let ps=lo;for(let i=lo;i<iR-2;i++)if(sm[i]>=0.5*mx){ps=i;break}
+ while(ps+1<iR-2&&sm[ps+1]>=sm[ps])ps++;
+ let c=ps;for(let i=ps;i<=iR;i++){if(sm[i]<0.15*sm[ps]){c=i;break}}
+ let lift=0;for(let i=0;i<c;i++)if(LM[i][F[2]].y<LM[lift][F[2]].y)lift=i;
+ a.lift=lift;return c;
+}
+// ---- 判定に使ったコマの写真（骨格と角度を重ねる） ----
+async function snap(v,t,draw){
+ await seek(v,t);
+ const sc=Math.min(1,640/Math.max(v.videoWidth,v.videoHeight)),W=Math.round(v.videoWidth*sc),H=Math.round(v.videoHeight*sc),o=Math.min(1,480/Math.max(W,H));
+ const c=document.createElement('canvas');c.width=Math.round(W*o);c.height=Math.round(H*o);const x=c.getContext('2d');x.scale(o,o);x.drawImage(v,0,0,W,H);
+ draw(x,W,H,Math.max(1,W/320));
+ return c.toDataURL('image/jpeg',0.72);
+}
+const OR='#ffb400',SKY='#38bdf8',GRN='#22c55e';
+function dSK(x,l,u){x.strokeStyle='rgba(255,255,255,.7)';x.lineWidth=1.3*u;x.lineCap='round';for(const[a,b]of SK){x.beginPath();x.moveTo(l[a].x,l[a].y);x.lineTo(l[b].x,l[b].y);x.stroke()}}
+function dLN(x,a,b,col,w,dash){x.save();x.strokeStyle=col;x.lineWidth=w;x.lineCap='round';if(dash)x.setLineDash(dash);x.beginPath();x.moveTo(a.x,a.y);x.lineTo(b.x,b.y);x.stroke();x.restore()}
+function dDOT(x,p,col,r){x.fillStyle=col;x.beginPath();x.arc(p.x,p.y,r,0,7);x.fill();x.strokeStyle='#fff';x.lineWidth=r/3;x.stroke()}
+function dTAG(x,t,px,py,W,H,u,col){x.font='700 '+Math.round(11*u)+'px sans-serif';const w=x.measureText(t).width+8*u,h=16*u,X=Math.max(2,Math.min(W-w-2,px)),Y=Math.max(2,Math.min(H-h-2,py));x.fillStyle='rgba(0,0,0,.74)';x.fillRect(X,Y,w,h);x.fillStyle=col||'#fff';x.textBaseline='middle';x.fillText(t,X+4*u,Y+h/2)}
+function dARC(x,v,a,b,r,col,w){const A=Math.atan2(a.y-v.y,a.x-v.x),B=Math.atan2(b.y-v.y,b.x-v.x);let d=B-A;while(d>Math.PI)d-=2*Math.PI;while(d<-Math.PI)d+=2*Math.PI;x.save();x.strokeStyle=col;x.lineWidth=w;x.beginPath();x.arc(v.x,v.y,r,A,A+d,d<0);x.stroke();x.restore()}
+const dKNEE=(l,F,a)=>(x,W,H,u)=>{dSK(x,l,u);const h=l[F[0]],k=l[F[1]],n=l[F[2]];dLN(x,h,k,OR,3*u);dLN(x,k,n,OR,3*u);dARC(x,k,h,n,20*u,'#fff',2*u);dDOT(x,k,OR,4*u);dTAG(x,'ひざ '+a.toFixed(0)+'°',k.x+12*u,k.y-8*u,W,H,u,OR)};
+async function makeSnaps(r,a,env){ // 各項目で、判定に使ったコマを写真にして r[k].imgs に入れる
+ const {LM,TT,c,iR,F,S,R,dd,b6i,travel,kc,kr,el,ph,tor,tk,tl}=env;
+ const add=async(k,list)=>{if(!r[k]||r[k].c==='na')return;const out=[];for(const [v,t,dr,cap] of list){try{out.push({s:await snap(v,t,dr),cap})}catch(e){}}if(out.length)r[k].imgs=out};
+ await add(1,[[A.v2,TT[c],(x,W,H,u)=>{const l=LM[c],p=l[27],q=l[28];dSK(x,l,u);const gy=Math.max(p.y,q.y)+10*u;dLN(x,p,{x:p.x,y:gy},SKY,1.6*u,[4*u,3*u]);dLN(x,q,{x:q.x,y:gy},SKY,1.6*u,[4*u,3*u]);dLN(x,{x:p.x,y:gy},{x:q.x,y:gy},OR,3*u);dDOT(x,p,OR,3.5*u);dDOT(x,q,OR,3.5*u);dTAG(x,'歩幅 '+Math.round(travel*100)+'%（身長比）',Math.min(p.x,q.x),gy+5*u,W,H,u,OR)},'接地のコマ（両足首の間が歩幅）']]);
+ await add(2,[[A.v2,TT[c],dKNEE(LM[c],F,kc),'接地のコマ'],[A.v2,TT[iR],dKNEE(LM[iR],F,kr),'リリースのコマ']]);
+ await add(3,[[A.v2,TT[iR],dKNEE(LM[iR],F,kr),'リリースのコマ']]);
+ if(tor!=null&&tk!=null)await add(4,[[B.v2,tk,(x,W,H,u)=>{dSK(x,tl,u);const ext=(p,q)=>[{x:p.x-(q.x-p.x)*.35,y:p.y-(q.y-p.y)*.35},{x:q.x+(q.x-p.x)*.35,y:q.y+(q.y-p.y)*.35}];
+  const sh=ext(tl[11],tl[12]),hp=ext(tl[23],tl[24]);dLN(x,sh[0],sh[1],SKY,3.2*u);dLN(x,hp[0],hp[1],GRN,3.2*u);for(const j of [11,12])dDOT(x,tl[j],SKY,3.5*u);for(const j of [23,24])dDOT(x,tl[j],GRN,3.5*u);
+  dTAG(x,'腰と肩の向きの差 '+(tor>=0?'+':'')+tor.toFixed(0)+'°',4*u,4*u,W,H,u,OR);dTAG(x,'水色＝肩の線　緑＝腰の線',4*u,H-20*u,W,H,u)},'後ろの映像で、ねじれが一番大きかったコマ（角度は3次元で計算）']]);
+ await add(5,[[A.v2,TT[c],(x,W,H,u)=>{const l=LM[c],sh=l[S[0]],e=l[S[1]],sg=Math.sign(e.x-sh.x)||1,len=Math.hypot(e.x-sh.x,e.y-sh.y),ref={x:sh.x+sg*len,y:sh.y};dSK(x,l,u);dLN(x,sh,ref,SKY,1.8*u,[4*u,3*u]);dLN(x,sh,e,OR,3.2*u);dARC(x,sh,ref,e,22*u,'#fff',2*u);dDOT(x,sh,OR,3.5*u);dDOT(x,e,OR,4*u);dTAG(x,'腕の上がり '+el.toFixed(0)+'°',e.x+10*u,e.y-8*u,W,H,u,OR);dTAG(x,'水色の点線＝肩の高さ（90°は、肘が肩と同じ高さ）',4*u,H-20*u,W,H,u)},'接地のコマ']]);
+ if(b6i!=null&&ph!=null)await add(6,[[A.v2,TT[b6i],(x,W,H,u)=>{const l=LM[b6i],e=l[S[1]],w=l[S[2]],len=Math.hypot(w.x-e.x,w.y-e.y),ref={x:e.x-dd*len,y:e.y};dSK(x,l,u);dLN(x,e,ref,SKY,1.8*u,[4*u,3*u]);dLN(x,e,w,OR,3.2*u);dARC(x,e,ref,w,22*u,'#fff',2*u);dDOT(x,e,OR,3.5*u);dDOT(x,w,OR,4*u);dTAG(x,'前腕 '+ph.toFixed(0)+'°（地面から）',e.x+10*u,e.y-8*u,W,H,u,OR);dTAG(x,'腕が一番後ろに倒れたコマ',4*u,H-20*u,W,H,u)},'腕が一番後ろに倒れた（最大外旋のころの）コマ']]);
+}
+async function finish(){
+ const a=AN,{LM,TT,R}=a,c=Math.max(1,Math.min(LM.length-1,a.auto+a.cOff)),F=R?[23,25,27]:[24,26,28],S=R?[12,14,16]:[11,13,15];
+ const iR=Math.max(0,Math.min(LM.length-1,Math.round((a.tR-a.t0)*FPS)));
+ const lc=LM[c],lr=LM[iR],l0=LM[a.lift];
+ const hip=l=>(l[23].x+l[24].x)/2;
+ const legB=Math.hypot(lc[F[0]===23?24:23].x-lc[F[0]===23?26:25].x,lc[F[0]===23?24:23].y-lc[F[0]===23?26:25].y)+Math.hypot(lc[F[0]===23?26:25].x-lc[F[0]===23?28:27].x,lc[F[0]===23?26:25].y-lc[F[0]===23?28:27].y);
+ const legL=(l,h,k,n)=>Math.hypot(l[h].x-l[k].x,l[h].y-l[k].y)+Math.hypot(l[k].x-l[n].x,l[k].y-l[n].y);
+ const legAvg=(legL(lc,23,25,27)+legL(lc,24,26,28))/2,H=legAvg/0.49;
+ const travel=Math.abs(lc[27].x-lc[28].x)/H; // 歩幅（身長比）：接地のときの両足首の間 ÷ 身長（脚の長さから推定）
+ const kc=angle3(lc[F[0]],lc[F[1]],lc[F[2]]),kr=angle3(lr[F[0]],lr[F[1]],lr[F[2]]),kd=kr-kc;
+ const upperArm=0.38*legAvg; // 上腕の長さ＝身長の約18.6%（脚の長さ×0.38）
+ const el=90+Math.asin(Math.max(-1,Math.min(1,(lc[S[0]].y-lc[S[1]].y)/upperArm)))*180/Math.PI; // 肩の外転角（90°＝肘が肩と同じ高さ）
+ // 後ろ：リリース前の1.2秒で、腰と肩の向きの差が一番大きいところ（横と後ろでテンポが違っても使えるように）
+ const tc=TT[c];let tor=null;
+ const ser=[],serT=[],serL=[];let tk=null,tl=null;const tb0=Math.max(0,B.m.R-2.0);
+ for(let t=tb0,k=0;t<=B.m.R;t+=2*DT,k++){$('anLog').textContent='後ろの骨格を調べています… '+Math.round((t-tb0)/(B.m.R-tb0+1e-9)*100)+'%';const o=await poseAt(B.v2,t,true);const d=torsion(o,R);if(d!=null){ser.push(d);serT.push(t);serL.push(o.l)}}
+ if(ser.length>=6){const med=a=>{const b=[...a].sort((x,y)=>x-y);return b[Math.floor(b.length/2)]};const sm=ser.map((_,i)=>med(ser.slice(Math.max(0,i-2),i+3)));
+  // 1〜2コマだけ飛ぶ外れ値は中央値で取り除く。リリースのコマの打ち方に左右されないよう、「ねじれが消えて一定のマイナスに落ちる直前」の山を使う（落ちたあとは、後ろからの映像では腰と肩の向きを区別できない）
+  let tail=-1;for(let i=sm.length-1;i>=0;i--){if(sm[i]<=-15)tail=i;else break}
+  const am=(a,b)=>{let j=a;for(let i=a;i<b;i++)if(sm[i]>sm[j])j=i;return j};
+  const pj=(tail>=3&&sm.length-tail>=4)?am(Math.max(0,tail-8),tail):(tail>=0&&sm.length-tail>=4)?am(0,sm.length):am(Math.max(0,sm.length-18),sm.length);
+  tor=sm[pj];tk=serT[pj];tl=serL[pj]}
+ const r={};let b6i=null;
+ r[1]={c:travel>=0.8?'ok':travel>=0.7?'mid':'ng',n:[['歩幅（身長比）',Math.round(travel*100)+'%','文献：プロは約78〜83%。目安は 80%以上']],
+   t:{ok:'前に体重を運べています。',mid:'踏み出しは目安の少し手前です。前に運ぶ距離が、あと少し足りないかもしれません。',ng:'踏み出しが小さく、体を前に運ぶ距離が短くなっています。勢いをボールに伝えにくいかもしれません。'}};
+ r[2]={c:kd>=5?'ok':kd>=-10?'mid':'ng',n:[['前の膝の変化（接地→リリース）',(kd>=0?'+':'')+kd.toFixed(0)+'°','プラス＝伸びた。文献：球速が速い群 +17°、遅い群 +5°。目安は +5°以上']],
+   t:{ok:'前足で支えられています。',mid:'接地からリリースまでに、膝が伸びる量が目安より小さいです。前足で体を受け止める力が、あと少し足りないかもしれません。',ng:'着地のあとも膝が曲がり続けています。前足で体を受け止められず、体が前に流れているかもしれません。'}};
+ r[3]={c:kr>=150?'ok':kr>=130?'mid':'ng',n:[['リリースのときの前の膝の角度',kr.toFixed(0)+'°','180°＝まっすぐ。文献：リリースで約150°（約30°曲がり）。目安は 150°以上（試作）'],['参考：接地のときの膝の角度',kc.toFixed(0)+'°','文献：接地で約135°']],
+   t:{ok:'リリースで膝がしっかり伸びて、体を受け止められています。',mid:'リリースのとき、膝がやや曲がっています。前足で体を受け止める力が、あと少し足りないかもしれません。',ng:'リリースのとき、膝が大きく曲がっています。前足で体を受け止められず、力がボールに伝わりにくくなっているかもしれません。'}};
+ r[4]=tor==null?{c:'na',n:[['腰と肩の向きの差','—','後ろ動画の3次元が取れませんでした']],t:{na:'後ろの動画から判定できませんでした。'}}
+  :{c:tor>=10?'ok':tor>=0?'mid':'ng',n:[['腰と肩の向きの差（リリース前の最大）',(tor>=0?'+':'')+tor.toFixed(0)+'°','目安は +10°以上（試作）']],
+   t:{ok:'腰が先に回り、肩が遅れてついてきています。',mid:'腰と肩の向きの差が小さめです。腰と肩がほぼ一緒に回っていて、体のひねりが十分にたまっていないかもしれません。',ng:'肩が腰より先に回っています。体が早く開いて、ひねりに力をためられていないかもしれません。'}};
+ r[5]={c:el>=75?'ok':el>=60?'mid':'ng',n:[['接地のとき、腕の上がり（肩の外転角）',el.toFixed(0)+'°','90°＝肘が肩の高さ。文献：プロは約86°（±11）。目安は 75°以上']],
+   t:{ok:'接地のとき、肘が肩の高さ近くまで上がっています。',mid:'接地のとき、肘が肩の高さより少し低めです。腕の準備が、あと少し遅れているかもしれません。',ng:'接地のとき、肘が肩よりかなり下にあります。体の回転に腕が遅れて、力が伝わりにくくなっているかもしれません。'}};
+ // 項目5：最大外旋の瞬間（文献では、接地からリリースまでの約81%の時点）の前腕の角度。上腕がカメラを向いて縮んで見えるコマを、その付近から選ぶ
+ {const S_=R?[12,14,16]:[11,13,15],dd=Math.sign(hip(lc)-hip(l0))||1,D=Math.max(2,iR-c),lo=Math.max(1,c+Math.round(0.5*D)),hi=Math.min(LM.length-1,c+Math.round(D));
+  const sm=(i,j,k)=>{let x=0,n=0;for(let q=-1;q<=1;q++){const l=LM[Math.max(0,Math.min(LM.length-1,i+q))];x+=l[j][k];n++}return x/n};
+  const ser=[];
+  for(let i=lo;i<=hi;i++){const el_=[sm(i,S_[1],'x'),sm(i,S_[1],'y')],wr_=[sm(i,S_[2],'x'),sm(i,S_[2],'y')];
+   ser.push({i,phi:deg(Math.atan2(-(wr_[1]-el_[1]),-(wr_[0]-el_[0])*dd))})}
+  // 前腕が一番後ろに倒れたところ（読み取りの乱れを避けるため、前後3コマの中央値で比べる）
+  let best=null,few=ser.length<7; // コマが少なすぎると、一番倒れた瞬間を取りこぼす
+  for(let k=1;k<ser.length-1;k++){const v=[ser[k-1].phi,ser[k].phi,ser[k+1].phi].sort((x,y)=>x-y)[1];
+   if(v>=0&&v<=150&&(!best||v<best.phi))best={phi:v,i:ser[k].i}}
+  if(few)best=null;
+  else if(!best&&ser.length)best={phi:ser.reduce((x,y)=>x+y.phi,0)/ser.length,i:ser[0].i};
+  const edge=best&&(best.i<=ser[1].i||best.i>=ser[ser.length-2].i); // いちばん端が最小＝まだ倒れている途中かもしれない
+  if(edge)best=null;
+  if(best&&(best.phi<0||best.phi>150))r[6]={c:'na',n:[['前腕の角度（参考）',best.phi.toFixed(0)+'°','前腕が下を向いて見えるなど、正しく読み取れていません']],t:{na:'前腕の角度を正しく読み取れませんでした。接地とリリースの位置を確かめてください。'}};
+  else if(best){const ph=best.phi,mer=180-ph;b6i=best.i;
+   r[6]={c:ph<=40?'ok':ph<=60?'mid':'ng',n:[['前腕の角度（地面から、最大外旋のころ）',ph.toFixed(0)+'°','小さいほど肩が外にひねれている。文献の目安は約35°（最大外旋 約145°）'],['最大外旋の目安（180°−前腕の角度）',mer.toFixed(0)+'°','文献の図は145°']],
+    t:{ok:'腕が後ろにしっかり倒れて、胸を張るように使えています。',mid:'前腕が後ろに倒れる量が、目安より少なめです。胸を張るように腕が後ろにしなる動きが、あと少し足りないかもしれません。',ng:'前腕があまり後ろに倒れていません。腕が後ろにしならず、胸を張る動きが小さいかもしれません。'}}}
+  else r[6]={c:'na',n:[['前腕の角度','—',few?'接地からリリースまでのコマ数が少なく、測れませんでした（スロー撮影だと測れます）':'腕がいちばん後ろに倒れた瞬間を、見つけられませんでした']],t:{na:few?'接地からリリースまでのコマ数が少ないため、判定できませんでした。純正カメラの「スロー」で撮ると測れます。':'腕がいちばん後ろに倒れた瞬間を、見つけられませんでした。接地とリリースの位置を確かめてください。'}}}
+ r[2].ref='（接地 '+kc.toFixed(0)+'° → リリース '+kr.toFixed(0)+'°）';r[3].ref='参考：接地のときは '+kc.toFixed(0)+'°（文献は約135°）';if(r[6]&&r[6].n[1])r[6].ref='参考：最大外旋の目安 '+r[6].n[1][1]+'（文献の図は 145°）';
+ const ovlF=(l)=>Math.hypot(l[25].x-l[26].x,l[25].y-l[26].y)/legAvg<0.15&&Math.hypot(l[27].x-l[28].x,l[27].y-l[28].y)/legAvg<0.2,ovl=ovlF(lc)||ovlF(lr);
+ // 測定のミスやバグでないかの確認：ありえない値は判定をやめ、0点になる極端な値には注意を付ける
+ {const IMP=[0,[0.2,1.6],[-80,80],[60,185],[-60,80],[20,140],[3,130]],NM=['','体重移動','ブレーキ（膝の動き）','ブレーキ（膝の角度）','回転','腕の間に合い','腕のしなり'];
+  for(let k=1;k<=6;k++){const x=r[k];if(!x||x.c==='na'||!x.n||!x.n[0])continue;let v=parseFloat(x.n[0][1]);if(!isFinite(v))continue;if(k===1)v/=100;
+   if(v<IMP[k][0]||v>IMP[k][1]){const o=x.n[0][1];r[k]={c:'na',n:[[x.n[0][0],'—','測れた値（'+o+'）がありえない範囲でした']],t:{na:'測れた値（'+o+'）がありえない範囲だったため、判定をやめました。測定のミスかもしれません。接地とリリースの位置が合っているか、全身が写っているかを確かめて、もう一度分析してください。'},raw:o};continue}
+  }}
+ try{$('anLog').textContent='判定に使ったコマの写真を作っています…';
+  await makeSnaps(r,a,{LM,TT,c,iR,F,S,R,dd:(Math.sign(hip(lc)-hip(l0))||1),b6i,travel,kc,kr,el,ph:(r[6]&&r[6].c!=='na'&&r[6].n[0][1]!=='—')?parseFloat(r[6].n[0][1]):null,tor,tk,tl})}catch(e){}
+ AN.r=r;AN.tc=tc;
+ AN.cur=CUR;const wasSaved=AN.entry&&CUR>=0&&PL[CUR].hist.includes(AN.entry);
+ if(wasSaved)saveResult(); // 保存済みの分析をやり直したときは、その記録を上書きする
+ else if(CUR>=0&&PL[CUR].hist.length===0)saveResult(); // その選手の初回は、自動で保存する
+ render();
+}
+const DISC_S='font-size:12px;line-height:1.7;color:#4b5563;background:#f3f4f6;border-radius:12px;padding:10px 12px';
+const DISC_SHORT='<div style="'+DISC_S+'"><b>結果は、フォームを見直すための目安です。診断ではありません。</b>痛みや違和感があるときは、医師や専門家に相談してください。</div>';
+const DISC_LONG='<div style="'+DISC_S+'"><b>ご利用にあたって</b><br>このアプリの結果は、投球フォームを見直すための<b>目安</b>です。医療行為や診断ではなく、ケガの予防・治療や、球速・成績の向上を保証するものでもありません。映像から体の位置を推定しているため、撮影の向きや画質で誤差が出ます。痛みや違和感があるときは、無理をせず、医師や専門家に相談してください。</div>';
+function saveResult(){ // 今の分析結果を、選手の履歴に保存する（すでに保存していれば上書き）
+ const r=AN.r,p=PL[AN.cur];if(!r||!p)return false;const d=new Date();
+ const e={date:d.getFullYear()+'/'+(d.getMonth()+1)+'/'+d.getDate(),tm:('0'+d.getHours()).slice(-2)+':'+('0'+d.getMinutes()).slice(-2),c:{1:r[1].c,2:r[2].c,3:r[3].c,4:r[4].c,5:r[5].c,6:r[6].c},r:JSON.parse(JSON.stringify(r))};
+ const n=AN.entry?p.hist.indexOf(AN.entry):-1;if(n>=0)p.hist[n]=e;else{p.hist.unshift(e);p.hist.length=Math.min(p.hist.length,HMAX)}
+ AN.entry=e;saveP();return true}
+function saveNow(){saveResult();const b=document.getElementById('svBox');if(b)b.innerHTML=saveBoxHTML()}
+function saveBoxHTML(){const p=PL[AN&&AN.cur];if(!p)return '';const on=AN.entry&&p.hist.includes(AN.entry);
+ return on?'<div style="display:flex;align-items:center;gap:8px;min-height:48px;padding:0 14px;border-radius:12px;background:#ecfdf5;border:2px solid #10b981;color:#047857;font-weight:800;font-size:15px">✓ 保存しました<span style="font-weight:400;font-size:12px;color:#047857">（プロフィールの「過去の結果」で見られます）</span></div>'
+ :'<button class="pri" style="min-height:52px" onclick="saveNow()">この結果を保存する</button><div style="font-size:12px;color:#4b5563;line-height:1.6;margin-top:6px">保存しないと、この結果は画面を閉じると消えます。保存すると、プロフィールの「過去の結果」に残ります（最大'+HMAX+'回。いっぱいのときは、一番古いものが消えます）。</div>'}
+// ---- レーダーチャート（6項目を0〜100点に直して表示） ----
+const SC=[ // [短い名前, 悪い端, 「もう少し」の境目, 「できている」の境目, 良い端]。判定の色と点数がそろうように折れ線で換算する（直したい 0〜40点、もう少し 40〜70点、できている 70〜100点）
+ ['体重移動',0.5,0.7,0.8,0.9],['ブレーキ動',-40,-10,5,20],['ブレーキ角',100,130,150,170],['回転',-20,0,10,30],['腕の間に合い',40,60,75,90],['腕のしなり',80,60,40,20]];
+const toScore=(v,[,lo,m,o,hi])=>{const sg=hi>=lo?1:-1,P=[[lo,0],[m,.4],[o,.7],[hi,1]].map(([x,y])=>[x*sg,y]),x=v*sg;
+ if(x<=P[0][0])return 0;if(x>=P[3][0])return 1;for(let i=0;i<3;i++)if(x<=P[i+1][0])return P[i][1]+(x-P[i][0])/(P[i+1][0]-P[i][0])*(P[i+1][1]-P[i][1]);return 1};
+const RANKS=[['S',90,'#7c3aed'],['A',80,'#2563eb'],['B',70,'#16a34a'],['C',55,'#ca8a04'],['D',40,'#ea580c'],['E',0,'#dc2626']];
+const itemIdx=p=>RANKS.findIndex(x=>p>=x[1]); // 項目の点数（0〜100）→ S=0 … E=5
+function itemScore(r,k){const x=r&&r[k];if(!x||x.c==='na')return null;let t=parseFloat(x.n[0][1]);if(!isFinite(t))return null;if(k===1)t/=100;return toScore(t,SC[k-1])*100}
+function itemChip(p,sz){if(p==null)return '';const R=RANKS[itemIdx(p)];return '<span style="display:inline-flex;align-items:center;justify-content:center;width:'+sz+'px;height:'+sz+'px;border-radius:7px;background:'+R[2]+';color:#fff;font-weight:800;font-size:'+Math.round(sz*.62)+'px">'+R[0]+'</span>'}
+function rankOf(r){ // 各項目をS〜Eにし、その平均で総合を決める。ただし最低の項目より2段階までしか上がらない（EはD扱い）
+ const v=[];for(let k=1;k<=6;k++){const p=itemScore(r,k);if(p!=null)v.push(5-itemIdx(p))} // S=5 … E=0
+ if(v.length<4)return null;const mean=v.reduce((a,b)=>a+b,0)/v.length,m=Math.floor(mean+0.5),cap=Math.max(Math.min(...v),1)+2,ov=Math.min(m,cap,5),R=RANKS[5-ov];
+ return {rk:R[0],col:R[2],n:v.length,capped:cap<m}}
+function rankHTML(r,small){const k=rankOf(r);if(!k)return '<div style="font-size:13px;color:#6b7280;margin:4px 0">総合ランク：測れた項目が少なく、決められませんでした。</div>';
+ return '<div style="display:flex;align-items:center;gap:'+(small?10:14)+'px;margin:'+(small?'6px 0':'10px 0')+'"><div style="width:'+(small?44:64)+'px;height:'+(small?44:64)+'px;border-radius:'+(small?10:14)+'px;background:'+k.col+';color:#fff;font-weight:800;font-size:'+(small?26:40)+'px;display:flex;align-items:center;justify-content:center;flex-shrink:0">'+k.rk+'</div><div><div style="font-weight:700;font-size:'+(small?14:16)+'px">総合ランク '+k.rk+'</div><div style="font-size:12px;color:#4b5563">各項目のランクの平均（S5・A4・B3・C2・D1・E0）。ただし最低の項目より2段階までしか上がりません（EはD扱い）'+(k.capped?'。今回は、いちばん低い項目で下がっています':'')+'</div></div></div>'}
+function radarSVG(r){
+ const cx=150,cy=140,R=95,n=6,pt=(i,f)=>{const a=-Math.PI/2+i*2*Math.PI/n;return [cx+Math.cos(a)*R*f,cy+Math.sin(a)*R*f]};
+ const sc=i=>{const x=r[i+1];if(!x||x.c==='na')return null;let v=parseFloat(x.n[0][1]);if(i===0)v/=100;return toScore(v,SC[i])};
+ const tg=()=>0.7;
+ const poly=f=>Array.from({length:n},(_,i)=>pt(i,f(i)).map(z=>z.toFixed(1)).join(',')).join(' ');
+ let g='';
+ [0.25,0.5,0.75,1].forEach(f=>{g+='<polygon points="'+poly(()=>f)+'" fill="none" stroke="#d8d4e6" stroke-width="1"/>'});
+ for(let i=0;i<n;i++){const p=pt(i,1);g+='<line x1="'+cx+'" y1="'+cy+'" x2="'+p[0].toFixed(1)+'" y2="'+p[1].toFixed(1)+'" stroke="#d8d4e6"/>'}
+ g+='<polygon points="'+poly(tg)+'" fill="none" stroke="#2a9d57" stroke-width="1.5" stroke-dasharray="5 4"/>';
+ g+='<polygon points="'+poly(i=>sc(i)??0)+'" fill="rgba(110,80,200,.22)" stroke="#6e50c8" stroke-width="2.5"/>';
+ for(let i=0;i<n;i++){const s_=sc(i),p=pt(i,s_??0),c=WORD[r[i+1].c][1];
+  g+='<circle cx="'+p[0].toFixed(1)+'" cy="'+p[1].toFixed(1)+'" r="5.5" fill="'+c+'" stroke="#fff" stroke-width="1.5"/>';
+  const l=pt(i,1.22),anc=l[0]<cx-5?'end':l[0]>cx+5?'start':'middle';
+  g+='<text x="'+l[0].toFixed(1)+'" y="'+(l[1]+4).toFixed(1)+'" text-anchor="'+anc+'" font-size="13" font-weight="700" fill="#333">'+(i+1)+'. '+SC[i][0]+'</text>';
+  g+='<text x="'+l[0].toFixed(1)+'" y="'+(l[1]+19).toFixed(1)+'" text-anchor="'+anc+'" font-size="12" fill="'+c+'" font-weight="700">'+(s_==null?'判定なし':Math.round(s_*100)+'点 '+RANKS[itemIdx(s_*100)][0])+'</text>'}
+ return '<div style="background:#faf9fd;border-radius:8px;padding:6px 0;margin:8px 0;text-align:center"><svg viewBox="-60 0 420 290" style="width:100%;max-width:380px"><g>'+g+'</g></svg><div class="small">紫＝あなたの結果　緑の点線＝「できている」の目安ライン（線より外なら目安クリア）<br>外側ほど良い。各項目を0〜100点に直した試作の図です。</div></div>'}
+function render(){
+ const a=AN;$('anLog').textContent='分析が終わりました。';
+ $('out').innerHTML='<button id="openRes" class="pri">結果画面を開く</button><button id="toProf" class="sec2" style="margin-top:10px">プロフィールへ</button>';$('toProf').onclick=()=>{openP(CUR)};
+ $('openRes').onclick=()=>showResult();
+ showResult();
+ setTimeout(()=>showU(a.tc-a.tR),50);
+}
+$('go').onclick=()=>{$('go').disabled=true;$('prog').hidden=false;$('pbarIn').style.width='0%';$('out').innerHTML='';busy=busy.then(async()=>{analyzing=true;try{await runAnalysis()}finally{analyzing=false}}).catch(e=>{$('anLog').textContent='分析でエラー：'+e}).then(()=>{$('go').disabled=false})};
+$('us').oninput=e=>showU(+e.target.value/1000);
+$('gR').onclick=()=>showU(0);
+$('skel').onchange=()=>{if(ok)showU(U);[A,B].forEach(P=>{if(P.v.src)go(P,P.v.currentTime)})};
+$('play').onclick=async()=>{
+ if(playing){playing=false;$('play').textContent='▶ 再生';return}
+ playing=true;$('play').textContent='■ 止める';
+ let u=U>=umax-0.05?umin:U;const t0=performance.now(),u0=u;
+ while(playing&&u<umax){await showU(u);u=u0+(performance.now()-t0)/1000*0.5} // 0.5倍速（見やすいように）
+ playing=false;$('play').textContent='▶ 再生';
+};
+
+
+// ===== 結果画面・詳細画面（画面案どおり） =====
+const G_='#2a9d57',B_='#2563eb',M_='#d81b60';
+const CARDS={"1": "<div style=\"background:#fff;border-radius:12px;padding:14px;display:flex;flex-direction:column;gap:6px\"><div style=\"font-weight:700;font-size:16px\">動画で調べてみよう</div><div style=\"font-size:12px;color:#4b5563;line-height:1.5\">気になる言葉を押すと、検索結果が開きます。TikTokは言葉がコピーされるので、検索欄に貼り付けてください。</div><div style=\"display:flex;flex-direction:column;gap:8px;padding:12px 0;border-top:1px solid #e5e7eb\"><div style=\"font-size:18px;font-weight:800;line-height:1.35\">ピッチング 体重移動 踏み出し</div><div style=\"display:flex;flex-wrap:wrap;gap:4px\"><a href=\"https://www.youtube.com/results?search_query=%E3%83%94%E3%83%83%E3%83%81%E3%83%B3%E3%82%B0%20%E4%BD%93%E9%87%8D%E7%A7%BB%E5%8B%95%20%E8%B8%8F%E3%81%BF%E5%87%BA%E3%81%97\" target=\"_blank\" style=\"display:inline-flex;align-items:center;justify-content:center;min-height:36px;padding:0 5px;border-radius:18px;font-size:12px;font-weight:700;text-decoration:none;background:#ff0000;color:#fff;box-shadow:0 2px 0 #b91c1c;margin-bottom:2px\"><svg width=\"11\" height=\"11\" viewBox=\"0 0 14 14\" style=\"margin-right:2px;flex:none\" aria-hidden=\"true\"><path d=\"M3 1.5L12.5 7L3 12.5Z\" fill=\"#fff\"/></svg>YouTubeで探す</a><a href=\"https://www.google.com/search?q=%E3%83%94%E3%83%83%E3%83%81%E3%83%B3%E3%82%B0%20%E4%BD%93%E9%87%8D%E7%A7%BB%E5%8B%95%20%E8%B8%8F%E3%81%BF%E5%87%BA%E3%81%97\" target=\"_blank\" style=\"display:inline-flex;align-items:center;justify-content:center;min-height:36px;padding:0 5px;border-radius:18px;font-size:12px;font-weight:700;text-decoration:none;background:#fff;color:#3c4043;border:1px solid #dadce0;box-shadow:0 1px 3px #3c40434d;margin-bottom:1px\"><svg width=\"11\" height=\"11\" viewBox=\"0 0 24 24\" style=\"margin-right:2px;flex:none\" aria-hidden=\"true\"><circle cx=\"10\" cy=\"10\" r=\"6.5\" fill=\"none\" stroke=\"#4285f4\" stroke-width=\"3\"/><path d=\"M15 15L21.5 21.5\" stroke=\"#4285f4\" stroke-width=\"3\" stroke-linecap=\"round\"/></svg>Googleで探す</a><a href=\"https://www.tiktok.com/\" target=\"_blank\" onclick=\"return ttCopy('ピッチング 体重移動 踏み出し')\" style=\"display:inline-flex;align-items:center;justify-content:center;min-height:36px;padding:0 5px;border-radius:18px;font-size:12px;font-weight:700;text-decoration:none;background:#000;color:#fff;box-shadow:-2px -2px 0 #25f4ee,2px 2px 0 #fe2c55;margin:2px\">TikTok（コピー）</a></div></div><div style=\"display:flex;flex-direction:column;gap:8px;padding:12px 0;border-top:1px solid #e5e7eb\"><div style=\"font-size:18px;font-weight:800;line-height:1.35\">投手 ステップ幅 広げ方</div><div style=\"display:flex;flex-wrap:wrap;gap:4px\"><a href=\"https://www.youtube.com/results?search_query=%E6%8A%95%E6%89%8B%20%E3%82%B9%E3%83%86%E3%83%83%E3%83%97%E5%B9%85%20%E5%BA%83%E3%81%92%E6%96%B9\" target=\"_blank\" style=\"display:inline-flex;align-items:center;justify-content:center;min-height:36px;padding:0 5px;border-radius:18px;font-size:12px;font-weight:700;text-decoration:none;background:#ff0000;color:#fff;box-shadow:0 2px 0 #b91c1c;margin-bottom:2px\"><svg width=\"11\" height=\"11\" viewBox=\"0 0 14 14\" style=\"margin-right:2px;flex:none\" aria-hidden=\"true\"><path d=\"M3 1.5L12.5 7L3 12.5Z\" fill=\"#fff\"/></svg>YouTubeで探す</a><a href=\"https://www.google.com/search?q=%E6%8A%95%E6%89%8B%20%E3%82%B9%E3%83%86%E3%83%83%E3%83%97%E5%B9%85%20%E5%BA%83%E3%81%92%E6%96%B9\" target=\"_blank\" style=\"display:inline-flex;align-items:center;justify-content:center;min-height:36px;padding:0 5px;border-radius:18px;font-size:12px;font-weight:700;text-decoration:none;background:#fff;color:#3c4043;border:1px solid #dadce0;box-shadow:0 1px 3px #3c40434d;margin-bottom:1px\"><svg width=\"11\" height=\"11\" viewBox=\"0 0 24 24\" style=\"margin-right:2px;flex:none\" aria-hidden=\"true\"><circle cx=\"10\" cy=\"10\" r=\"6.5\" fill=\"none\" stroke=\"#4285f4\" stroke-width=\"3\"/><path d=\"M15 15L21.5 21.5\" stroke=\"#4285f4\" stroke-width=\"3\" stroke-linecap=\"round\"/></svg>Googleで探す</a><a href=\"https://www.tiktok.com/\" target=\"_blank\" onclick=\"return ttCopy('投手 ステップ幅 広げ方')\" style=\"display:inline-flex;align-items:center;justify-content:center;min-height:36px;padding:0 5px;border-radius:18px;font-size:12px;font-weight:700;text-decoration:none;background:#000;color:#fff;box-shadow:-2px -2px 0 #25f4ee,2px 2px 0 #fe2c55;margin:2px\">TikTok（コピー）</a></div></div><div style=\"display:flex;flex-direction:column;gap:8px;padding:12px 0;border-top:1px solid #e5e7eb\"><div style=\"font-size:18px;font-weight:800;line-height:1.35\">ピッチング 下半身 使い方</div><div style=\"display:flex;flex-wrap:wrap;gap:4px\"><a href=\"https://www.youtube.com/results?search_query=%E3%83%94%E3%83%83%E3%83%81%E3%83%B3%E3%82%B0%20%E4%B8%8B%E5%8D%8A%E8%BA%AB%20%E4%BD%BF%E3%81%84%E6%96%B9\" target=\"_blank\" style=\"display:inline-flex;align-items:center;justify-content:center;min-height:36px;padding:0 5px;border-radius:18px;font-size:12px;font-weight:700;text-decoration:none;background:#ff0000;color:#fff;box-shadow:0 2px 0 #b91c1c;margin-bottom:2px\"><svg width=\"11\" height=\"11\" viewBox=\"0 0 14 14\" style=\"margin-right:2px;flex:none\" aria-hidden=\"true\"><path d=\"M3 1.5L12.5 7L3 12.5Z\" fill=\"#fff\"/></svg>YouTubeで探す</a><a href=\"https://www.google.com/search?q=%E3%83%94%E3%83%83%E3%83%81%E3%83%B3%E3%82%B0%20%E4%B8%8B%E5%8D%8A%E8%BA%AB%20%E4%BD%BF%E3%81%84%E6%96%B9\" target=\"_blank\" style=\"display:inline-flex;align-items:center;justify-content:center;min-height:36px;padding:0 5px;border-radius:18px;font-size:12px;font-weight:700;text-decoration:none;background:#fff;color:#3c4043;border:1px solid #dadce0;box-shadow:0 1px 3px #3c40434d;margin-bottom:1px\"><svg width=\"11\" height=\"11\" viewBox=\"0 0 24 24\" style=\"margin-right:2px;flex:none\" aria-hidden=\"true\"><circle cx=\"10\" cy=\"10\" r=\"6.5\" fill=\"none\" stroke=\"#4285f4\" stroke-width=\"3\"/><path d=\"M15 15L21.5 21.5\" stroke=\"#4285f4\" stroke-width=\"3\" stroke-linecap=\"round\"/></svg>Googleで探す</a><a href=\"https://www.tiktok.com/\" target=\"_blank\" onclick=\"return ttCopy('ピッチング 下半身 使い方')\" style=\"display:inline-flex;align-items:center;justify-content:center;min-height:36px;padding:0 5px;border-radius:18px;font-size:12px;font-weight:700;text-decoration:none;background:#000;color:#fff;box-shadow:-2px -2px 0 #25f4ee,2px 2px 0 #fe2c55;margin:2px\">TikTok（コピー）</a></div></div><div style=\"display:flex;flex-direction:column;gap:8px;padding:12px 0;border-top:1px solid #e5e7eb\"><div style=\"font-size:18px;font-weight:800;line-height:1.35\">投手 ステップ 距離 ドリル</div><div style=\"display:flex;flex-wrap:wrap;gap:4px\"><a href=\"https://www.youtube.com/results?search_query=%E6%8A%95%E6%89%8B%20%E3%82%B9%E3%83%86%E3%83%83%E3%83%97%20%E8%B7%9D%E9%9B%A2%20%E3%83%89%E3%83%AA%E3%83%AB\" target=\"_blank\" style=\"display:inline-flex;align-items:center;justify-content:center;min-height:36px;padding:0 5px;border-radius:18px;font-size:12px;font-weight:700;text-decoration:none;background:#ff0000;color:#fff;box-shadow:0 2px 0 #b91c1c;margin-bottom:2px\"><svg width=\"11\" height=\"11\" viewBox=\"0 0 14 14\" style=\"margin-right:2px;flex:none\" aria-hidden=\"true\"><path d=\"M3 1.5L12.5 7L3 12.5Z\" fill=\"#fff\"/></svg>YouTubeで探す</a><a href=\"https://www.google.com/search?q=%E6%8A%95%E6%89%8B%20%E3%82%B9%E3%83%86%E3%83%83%E3%83%97%20%E8%B7%9D%E9%9B%A2%20%E3%83%89%E3%83%AA%E3%83%AB\" target=\"_blank\" style=\"display:inline-flex;align-items:center;justify-content:center;min-height:36px;padding:0 5px;border-radius:18px;font-size:12px;font-weight:700;text-decoration:none;background:#fff;color:#3c4043;border:1px solid #dadce0;box-shadow:0 1px 3px #3c40434d;margin-bottom:1px\"><svg width=\"11\" height=\"11\" viewBox=\"0 0 24 24\" style=\"margin-right:2px;flex:none\" aria-hidden=\"true\"><circle cx=\"10\" cy=\"10\" r=\"6.5\" fill=\"none\" stroke=\"#4285f4\" stroke-width=\"3\"/><path d=\"M15 15L21.5 21.5\" stroke=\"#4285f4\" stroke-width=\"3\" stroke-linecap=\"round\"/></svg>Googleで探す</a><a href=\"https://www.tiktok.com/\" target=\"_blank\" onclick=\"return ttCopy('投手 ステップ 距離 ドリル')\" style=\"display:inline-flex;align-items:center;justify-content:center;min-height:36px;padding:0 5px;border-radius:18px;font-size:12px;font-weight:700;text-decoration:none;background:#000;color:#fff;box-shadow:-2px -2px 0 #25f4ee,2px 2px 0 #fe2c55;margin:2px\">TikTok（コピー）</a></div></div></div>", "2": "<div style=\"background:#fff;border-radius:12px;padding:14px;display:flex;flex-direction:column;gap:6px\"><div style=\"font-weight:700;font-size:16px\">動画で調べてみよう</div><div style=\"font-size:12px;color:#4b5563;line-height:1.5\">気になる言葉を押すと、検索結果が開きます。TikTokは言葉がコピーされるので、検索欄に貼り付けてください。</div><div style=\"display:flex;flex-direction:column;gap:8px;padding:12px 0;border-top:1px solid #e5e7eb\"><div style=\"font-size:18px;font-weight:800;line-height:1.35\">ピッチング 前足 踏ん張り</div><div style=\"display:flex;flex-wrap:wrap;gap:4px\"><a href=\"https://www.youtube.com/results?search_query=%E3%83%94%E3%83%83%E3%83%81%E3%83%B3%E3%82%B0%20%E5%89%8D%E8%B6%B3%20%E8%B8%8F%E3%82%93%E5%BC%B5%E3%82%8A\" target=\"_blank\" style=\"display:inline-flex;align-items:center;justify-content:center;min-height:36px;padding:0 5px;border-radius:18px;font-size:12px;font-weight:700;text-decoration:none;background:#ff0000;color:#fff;box-shadow:0 2px 0 #b91c1c;margin-bottom:2px\"><svg width=\"11\" height=\"11\" viewBox=\"0 0 14 14\" style=\"margin-right:2px;flex:none\" aria-hidden=\"true\"><path d=\"M3 1.5L12.5 7L3 12.5Z\" fill=\"#fff\"/></svg>YouTubeで探す</a><a href=\"https://www.google.com/search?q=%E3%83%94%E3%83%83%E3%83%81%E3%83%B3%E3%82%B0%20%E5%89%8D%E8%B6%B3%20%E8%B8%8F%E3%82%93%E5%BC%B5%E3%82%8A\" target=\"_blank\" style=\"display:inline-flex;align-items:center;justify-content:center;min-height:36px;padding:0 5px;border-radius:18px;font-size:12px;font-weight:700;text-decoration:none;background:#fff;color:#3c4043;border:1px solid #dadce0;box-shadow:0 1px 3px #3c40434d;margin-bottom:1px\"><svg width=\"11\" height=\"11\" viewBox=\"0 0 24 24\" style=\"margin-right:2px;flex:none\" aria-hidden=\"true\"><circle cx=\"10\" cy=\"10\" r=\"6.5\" fill=\"none\" stroke=\"#4285f4\" stroke-width=\"3\"/><path d=\"M15 15L21.5 21.5\" stroke=\"#4285f4\" stroke-width=\"3\" stroke-linecap=\"round\"/></svg>Googleで探す</a><a href=\"https://www.tiktok.com/\" target=\"_blank\" onclick=\"return ttCopy('ピッチング 前足 踏ん張り')\" style=\"display:inline-flex;align-items:center;justify-content:center;min-height:36px;padding:0 5px;border-radius:18px;font-size:12px;font-weight:700;text-decoration:none;background:#000;color:#fff;box-shadow:-2px -2px 0 #25f4ee,2px 2px 0 #fe2c55;margin:2px\">TikTok（コピー）</a></div></div><div style=\"display:flex;flex-direction:column;gap:8px;padding:12px 0;border-top:1px solid #e5e7eb\"><div style=\"font-size:18px;font-weight:800;line-height:1.35\">投手 前足 膝 曲がる 直し方</div><div style=\"display:flex;flex-wrap:wrap;gap:4px\"><a href=\"https://www.youtube.com/results?search_query=%E6%8A%95%E6%89%8B%20%E5%89%8D%E8%B6%B3%20%E8%86%9D%20%E6%9B%B2%E3%81%8C%E3%82%8B%20%E7%9B%B4%E3%81%97%E6%96%B9\" target=\"_blank\" style=\"display:inline-flex;align-items:center;justify-content:center;min-height:36px;padding:0 5px;border-radius:18px;font-size:12px;font-weight:700;text-decoration:none;background:#ff0000;color:#fff;box-shadow:0 2px 0 #b91c1c;margin-bottom:2px\"><svg width=\"11\" height=\"11\" viewBox=\"0 0 14 14\" style=\"margin-right:2px;flex:none\" aria-hidden=\"true\"><path d=\"M3 1.5L12.5 7L3 12.5Z\" fill=\"#fff\"/></svg>YouTubeで探す</a><a href=\"https://www.google.com/search?q=%E6%8A%95%E6%89%8B%20%E5%89%8D%E8%B6%B3%20%E8%86%9D%20%E6%9B%B2%E3%81%8C%E3%82%8B%20%E7%9B%B4%E3%81%97%E6%96%B9\" target=\"_blank\" style=\"display:inline-flex;align-items:center;justify-content:center;min-height:36px;padding:0 5px;border-radius:18px;font-size:12px;font-weight:700;text-decoration:none;background:#fff;color:#3c4043;border:1px solid #dadce0;box-shadow:0 1px 3px #3c40434d;margin-bottom:1px\"><svg width=\"11\" height=\"11\" viewBox=\"0 0 24 24\" style=\"margin-right:2px;flex:none\" aria-hidden=\"true\"><circle cx=\"10\" cy=\"10\" r=\"6.5\" fill=\"none\" stroke=\"#4285f4\" stroke-width=\"3\"/><path d=\"M15 15L21.5 21.5\" stroke=\"#4285f4\" stroke-width=\"3\" stroke-linecap=\"round\"/></svg>Googleで探す</a><a href=\"https://www.tiktok.com/\" target=\"_blank\" onclick=\"return ttCopy('投手 前足 膝 曲がる 直し方')\" style=\"display:inline-flex;align-items:center;justify-content:center;min-height:36px;padding:0 5px;border-radius:18px;font-size:12px;font-weight:700;text-decoration:none;background:#000;color:#fff;box-shadow:-2px -2px 0 #25f4ee,2px 2px 0 #fe2c55;margin:2px\">TikTok（コピー）</a></div></div><div style=\"display:flex;flex-direction:column;gap:8px;padding:12px 0;border-top:1px solid #e5e7eb\"><div style=\"font-size:18px;font-weight:800;line-height:1.35\">ピッチング 体重移動 前足 ブレーキ</div><div style=\"display:flex;flex-wrap:wrap;gap:4px\"><a href=\"https://www.youtube.com/results?search_query=%E3%83%94%E3%83%83%E3%83%81%E3%83%B3%E3%82%B0%20%E4%BD%93%E9%87%8D%E7%A7%BB%E5%8B%95%20%E5%89%8D%E8%B6%B3%20%E3%83%96%E3%83%AC%E3%83%BC%E3%82%AD\" target=\"_blank\" style=\"display:inline-flex;align-items:center;justify-content:center;min-height:36px;padding:0 5px;border-radius:18px;font-size:12px;font-weight:700;text-decoration:none;background:#ff0000;color:#fff;box-shadow:0 2px 0 #b91c1c;margin-bottom:2px\"><svg width=\"11\" height=\"11\" viewBox=\"0 0 14 14\" style=\"margin-right:2px;flex:none\" aria-hidden=\"true\"><path d=\"M3 1.5L12.5 7L3 12.5Z\" fill=\"#fff\"/></svg>YouTubeで探す</a><a href=\"https://www.google.com/search?q=%E3%83%94%E3%83%83%E3%83%81%E3%83%B3%E3%82%B0%20%E4%BD%93%E9%87%8D%E7%A7%BB%E5%8B%95%20%E5%89%8D%E8%B6%B3%20%E3%83%96%E3%83%AC%E3%83%BC%E3%82%AD\" target=\"_blank\" style=\"display:inline-flex;align-items:center;justify-content:center;min-height:36px;padding:0 5px;border-radius:18px;font-size:12px;font-weight:700;text-decoration:none;background:#fff;color:#3c4043;border:1px solid #dadce0;box-shadow:0 1px 3px #3c40434d;margin-bottom:1px\"><svg width=\"11\" height=\"11\" viewBox=\"0 0 24 24\" style=\"margin-right:2px;flex:none\" aria-hidden=\"true\"><circle cx=\"10\" cy=\"10\" r=\"6.5\" fill=\"none\" stroke=\"#4285f4\" stroke-width=\"3\"/><path d=\"M15 15L21.5 21.5\" stroke=\"#4285f4\" stroke-width=\"3\" stroke-linecap=\"round\"/></svg>Googleで探す</a><a href=\"https://www.tiktok.com/\" target=\"_blank\" onclick=\"return ttCopy('ピッチング 体重移動 前足 ブレーキ')\" style=\"display:inline-flex;align-items:center;justify-content:center;min-height:36px;padding:0 5px;border-radius:18px;font-size:12px;font-weight:700;text-decoration:none;background:#000;color:#fff;box-shadow:-2px -2px 0 #25f4ee,2px 2px 0 #fe2c55;margin:2px\">TikTok（コピー）</a></div></div><div style=\"display:flex;flex-direction:column;gap:8px;padding:12px 0;border-top:1px solid #e5e7eb\"><div style=\"font-size:18px;font-weight:800;line-height:1.35\">ピッチング 前足 ブロック ドリル</div><div style=\"display:flex;flex-wrap:wrap;gap:4px\"><a href=\"https://www.youtube.com/results?search_query=%E3%83%94%E3%83%83%E3%83%81%E3%83%B3%E3%82%B0%20%E5%89%8D%E8%B6%B3%20%E3%83%96%E3%83%AD%E3%83%83%E3%82%AF%20%E3%83%89%E3%83%AA%E3%83%AB\" target=\"_blank\" style=\"display:inline-flex;align-items:center;justify-content:center;min-height:36px;padding:0 5px;border-radius:18px;font-size:12px;font-weight:700;text-decoration:none;background:#ff0000;color:#fff;box-shadow:0 2px 0 #b91c1c;margin-bottom:2px\"><svg width=\"11\" height=\"11\" viewBox=\"0 0 14 14\" style=\"margin-right:2px;flex:none\" aria-hidden=\"true\"><path d=\"M3 1.5L12.5 7L3 12.5Z\" fill=\"#fff\"/></svg>YouTubeで探す</a><a href=\"https://www.google.com/search?q=%E3%83%94%E3%83%83%E3%83%81%E3%83%B3%E3%82%B0%20%E5%89%8D%E8%B6%B3%20%E3%83%96%E3%83%AD%E3%83%83%E3%82%AF%20%E3%83%89%E3%83%AA%E3%83%AB\" target=\"_blank\" style=\"display:inline-flex;align-items:center;justify-content:center;min-height:36px;padding:0 5px;border-radius:18px;font-size:12px;font-weight:700;text-decoration:none;background:#fff;color:#3c4043;border:1px solid #dadce0;box-shadow:0 1px 3px #3c40434d;margin-bottom:1px\"><svg width=\"11\" height=\"11\" viewBox=\"0 0 24 24\" style=\"margin-right:2px;flex:none\" aria-hidden=\"true\"><circle cx=\"10\" cy=\"10\" r=\"6.5\" fill=\"none\" stroke=\"#4285f4\" stroke-width=\"3\"/><path d=\"M15 15L21.5 21.5\" stroke=\"#4285f4\" stroke-width=\"3\" stroke-linecap=\"round\"/></svg>Googleで探す</a><a href=\"https://www.tiktok.com/\" target=\"_blank\" onclick=\"return ttCopy('ピッチング 前足 ブロック ドリル')\" style=\"display:inline-flex;align-items:center;justify-content:center;min-height:36px;padding:0 5px;border-radius:18px;font-size:12px;font-weight:700;text-decoration:none;background:#000;color:#fff;box-shadow:-2px -2px 0 #25f4ee,2px 2px 0 #fe2c55;margin:2px\">TikTok（コピー）</a></div></div><div style=\"display:flex;flex-direction:column;gap:8px;padding:12px 0;border-top:1px solid #e5e7eb\"><div style=\"font-size:18px;font-weight:800;line-height:1.35\">投手 前足 突っ張る 意識</div><div style=\"display:flex;flex-wrap:wrap;gap:4px\"><a href=\"https://www.youtube.com/results?search_query=%E6%8A%95%E6%89%8B%20%E5%89%8D%E8%B6%B3%20%E7%AA%81%E3%81%A3%E5%BC%B5%E3%82%8B%20%E6%84%8F%E8%AD%98\" target=\"_blank\" style=\"display:inline-flex;align-items:center;justify-content:center;min-height:36px;padding:0 5px;border-radius:18px;font-size:12px;font-weight:700;text-decoration:none;background:#ff0000;color:#fff;box-shadow:0 2px 0 #b91c1c;margin-bottom:2px\"><svg width=\"11\" height=\"11\" viewBox=\"0 0 14 14\" style=\"margin-right:2px;flex:none\" aria-hidden=\"true\"><path d=\"M3 1.5L12.5 7L3 12.5Z\" fill=\"#fff\"/></svg>YouTubeで探す</a><a href=\"https://www.google.com/search?q=%E6%8A%95%E6%89%8B%20%E5%89%8D%E8%B6%B3%20%E7%AA%81%E3%81%A3%E5%BC%B5%E3%82%8B%20%E6%84%8F%E8%AD%98\" target=\"_blank\" style=\"display:inline-flex;align-items:center;justify-content:center;min-height:36px;padding:0 5px;border-radius:18px;font-size:12px;font-weight:700;text-decoration:none;background:#fff;color:#3c4043;border:1px solid #dadce0;box-shadow:0 1px 3px #3c40434d;margin-bottom:1px\"><svg width=\"11\" height=\"11\" viewBox=\"0 0 24 24\" style=\"margin-right:2px;flex:none\" aria-hidden=\"true\"><circle cx=\"10\" cy=\"10\" r=\"6.5\" fill=\"none\" stroke=\"#4285f4\" stroke-width=\"3\"/><path d=\"M15 15L21.5 21.5\" stroke=\"#4285f4\" stroke-width=\"3\" stroke-linecap=\"round\"/></svg>Googleで探す</a><a href=\"https://www.tiktok.com/\" target=\"_blank\" onclick=\"return ttCopy('投手 前足 突っ張る 意識')\" style=\"display:inline-flex;align-items:center;justify-content:center;min-height:36px;padding:0 5px;border-radius:18px;font-size:12px;font-weight:700;text-decoration:none;background:#000;color:#fff;box-shadow:-2px -2px 0 #25f4ee,2px 2px 0 #fe2c55;margin:2px\">TikTok（コピー）</a></div></div></div>", "3": "<div style=\"background:#fff;border-radius:12px;padding:14px;display:flex;flex-direction:column;gap:6px\"><div style=\"font-weight:700;font-size:16px\">動画で調べてみよう</div><div style=\"font-size:12px;color:#4b5563;line-height:1.5\">気になる言葉を押すと、検索結果が開きます。TikTokは言葉がコピーされるので、検索欄に貼り付けてください。</div><div style=\"display:flex;flex-direction:column;gap:8px;padding:12px 0;border-top:1px solid #e5e7eb\"><div style=\"font-size:18px;font-weight:800;line-height:1.35\">ピッチング 前足 膝 伸ばす</div><div style=\"display:flex;flex-wrap:wrap;gap:4px\"><a href=\"https://www.youtube.com/results?search_query=%E3%83%94%E3%83%83%E3%83%81%E3%83%B3%E3%82%B0%20%E5%89%8D%E8%B6%B3%20%E8%86%9D%20%E4%BC%B8%E3%81%B0%E3%81%99\" target=\"_blank\" style=\"display:inline-flex;align-items:center;justify-content:center;min-height:36px;padding:0 5px;border-radius:18px;font-size:12px;font-weight:700;text-decoration:none;background:#ff0000;color:#fff;box-shadow:0 2px 0 #b91c1c;margin-bottom:2px\"><svg width=\"11\" height=\"11\" viewBox=\"0 0 14 14\" style=\"margin-right:2px;flex:none\" aria-hidden=\"true\"><path d=\"M3 1.5L12.5 7L3 12.5Z\" fill=\"#fff\"/></svg>YouTubeで探す</a><a href=\"https://www.google.com/search?q=%E3%83%94%E3%83%83%E3%83%81%E3%83%B3%E3%82%B0%20%E5%89%8D%E8%B6%B3%20%E8%86%9D%20%E4%BC%B8%E3%81%B0%E3%81%99\" target=\"_blank\" style=\"display:inline-flex;align-items:center;justify-content:center;min-height:36px;padding:0 5px;border-radius:18px;font-size:12px;font-weight:700;text-decoration:none;background:#fff;color:#3c4043;border:1px solid #dadce0;box-shadow:0 1px 3px #3c40434d;margin-bottom:1px\"><svg width=\"11\" height=\"11\" viewBox=\"0 0 24 24\" style=\"margin-right:2px;flex:none\" aria-hidden=\"true\"><circle cx=\"10\" cy=\"10\" r=\"6.5\" fill=\"none\" stroke=\"#4285f4\" stroke-width=\"3\"/><path d=\"M15 15L21.5 21.5\" stroke=\"#4285f4\" stroke-width=\"3\" stroke-linecap=\"round\"/></svg>Googleで探す</a><a href=\"https://www.tiktok.com/\" target=\"_blank\" onclick=\"return ttCopy('ピッチング 前足 膝 伸ばす')\" style=\"display:inline-flex;align-items:center;justify-content:center;min-height:36px;padding:0 5px;border-radius:18px;font-size:12px;font-weight:700;text-decoration:none;background:#000;color:#fff;box-shadow:-2px -2px 0 #25f4ee,2px 2px 0 #fe2c55;margin:2px\">TikTok（コピー）</a></div></div><div style=\"display:flex;flex-direction:column;gap:8px;padding:12px 0;border-top:1px solid #e5e7eb\"><div style=\"font-size:18px;font-weight:800;line-height:1.35\">投手 前足 突っ張る 体を受け止める</div><div style=\"display:flex;flex-wrap:wrap;gap:4px\"><a href=\"https://www.youtube.com/results?search_query=%E6%8A%95%E6%89%8B%20%E5%89%8D%E8%B6%B3%20%E7%AA%81%E3%81%A3%E5%BC%B5%E3%82%8B%20%E4%BD%93%E3%82%92%E5%8F%97%E3%81%91%E6%AD%A2%E3%82%81%E3%82%8B\" target=\"_blank\" style=\"display:inline-flex;align-items:center;justify-content:center;min-height:36px;padding:0 5px;border-radius:18px;font-size:12px;font-weight:700;text-decoration:none;background:#ff0000;color:#fff;box-shadow:0 2px 0 #b91c1c;margin-bottom:2px\"><svg width=\"11\" height=\"11\" viewBox=\"0 0 14 14\" style=\"margin-right:2px;flex:none\" aria-hidden=\"true\"><path d=\"M3 1.5L12.5 7L3 12.5Z\" fill=\"#fff\"/></svg>YouTubeで探す</a><a href=\"https://www.google.com/search?q=%E6%8A%95%E6%89%8B%20%E5%89%8D%E8%B6%B3%20%E7%AA%81%E3%81%A3%E5%BC%B5%E3%82%8B%20%E4%BD%93%E3%82%92%E5%8F%97%E3%81%91%E6%AD%A2%E3%82%81%E3%82%8B\" target=\"_blank\" style=\"display:inline-flex;align-items:center;justify-content:center;min-height:36px;padding:0 5px;border-radius:18px;font-size:12px;font-weight:700;text-decoration:none;background:#fff;color:#3c4043;border:1px solid #dadce0;box-shadow:0 1px 3px #3c40434d;margin-bottom:1px\"><svg width=\"11\" height=\"11\" viewBox=\"0 0 24 24\" style=\"margin-right:2px;flex:none\" aria-hidden=\"true\"><circle cx=\"10\" cy=\"10\" r=\"6.5\" fill=\"none\" stroke=\"#4285f4\" stroke-width=\"3\"/><path d=\"M15 15L21.5 21.5\" stroke=\"#4285f4\" stroke-width=\"3\" stroke-linecap=\"round\"/></svg>Googleで探す</a><a href=\"https://www.tiktok.com/\" target=\"_blank\" onclick=\"return ttCopy('投手 前足 突っ張る 体を受け止める')\" style=\"display:inline-flex;align-items:center;justify-content:center;min-height:36px;padding:0 5px;border-radius:18px;font-size:12px;font-weight:700;text-decoration:none;background:#000;color:#fff;box-shadow:-2px -2px 0 #25f4ee,2px 2px 0 #fe2c55;margin:2px\">TikTok（コピー）</a></div></div><div style=\"display:flex;flex-direction:column;gap:8px;padding:12px 0;border-top:1px solid #e5e7eb\"><div style=\"font-size:18px;font-weight:800;line-height:1.35\">ピッチング 前足 ブロック リリース</div><div style=\"display:flex;flex-wrap:wrap;gap:4px\"><a href=\"https://www.youtube.com/results?search_query=%E3%83%94%E3%83%83%E3%83%81%E3%83%B3%E3%82%B0%20%E5%89%8D%E8%B6%B3%20%E3%83%96%E3%83%AD%E3%83%83%E3%82%AF%20%E3%83%AA%E3%83%AA%E3%83%BC%E3%82%B9\" target=\"_blank\" style=\"display:inline-flex;align-items:center;justify-content:center;min-height:36px;padding:0 5px;border-radius:18px;font-size:12px;font-weight:700;text-decoration:none;background:#ff0000;color:#fff;box-shadow:0 2px 0 #b91c1c;margin-bottom:2px\"><svg width=\"11\" height=\"11\" viewBox=\"0 0 14 14\" style=\"margin-right:2px;flex:none\" aria-hidden=\"true\"><path d=\"M3 1.5L12.5 7L3 12.5Z\" fill=\"#fff\"/></svg>YouTubeで探す</a><a href=\"https://www.google.com/search?q=%E3%83%94%E3%83%83%E3%83%81%E3%83%B3%E3%82%B0%20%E5%89%8D%E8%B6%B3%20%E3%83%96%E3%83%AD%E3%83%83%E3%82%AF%20%E3%83%AA%E3%83%AA%E3%83%BC%E3%82%B9\" target=\"_blank\" style=\"display:inline-flex;align-items:center;justify-content:center;min-height:36px;padding:0 5px;border-radius:18px;font-size:12px;font-weight:700;text-decoration:none;background:#fff;color:#3c4043;border:1px solid #dadce0;box-shadow:0 1px 3px #3c40434d;margin-bottom:1px\"><svg width=\"11\" height=\"11\" viewBox=\"0 0 24 24\" style=\"margin-right:2px;flex:none\" aria-hidden=\"true\"><circle cx=\"10\" cy=\"10\" r=\"6.5\" fill=\"none\" stroke=\"#4285f4\" stroke-width=\"3\"/><path d=\"M15 15L21.5 21.5\" stroke=\"#4285f4\" stroke-width=\"3\" stroke-linecap=\"round\"/></svg>Googleで探す</a><a href=\"https://www.tiktok.com/\" target=\"_blank\" onclick=\"return ttCopy('ピッチング 前足 ブロック リリース')\" style=\"display:inline-flex;align-items:center;justify-content:center;min-height:36px;padding:0 5px;border-radius:18px;font-size:12px;font-weight:700;text-decoration:none;background:#000;color:#fff;box-shadow:-2px -2px 0 #25f4ee,2px 2px 0 #fe2c55;margin:2px\">TikTok（コピー）</a></div></div><div style=\"display:flex;flex-direction:column;gap:8px;padding:12px 0;border-top:1px solid #e5e7eb\"><div style=\"font-size:18px;font-weight:800;line-height:1.35\">ピッチング 前膝 使い方</div><div style=\"display:flex;flex-wrap:wrap;gap:4px\"><a href=\"https://www.youtube.com/results?search_query=%E3%83%94%E3%83%83%E3%83%81%E3%83%B3%E3%82%B0%20%E5%89%8D%E8%86%9D%20%E4%BD%BF%E3%81%84%E6%96%B9\" target=\"_blank\" style=\"display:inline-flex;align-items:center;justify-content:center;min-height:36px;padding:0 5px;border-radius:18px;font-size:12px;font-weight:700;text-decoration:none;background:#ff0000;color:#fff;box-shadow:0 2px 0 #b91c1c;margin-bottom:2px\"><svg width=\"11\" height=\"11\" viewBox=\"0 0 14 14\" style=\"margin-right:2px;flex:none\" aria-hidden=\"true\"><path d=\"M3 1.5L12.5 7L3 12.5Z\" fill=\"#fff\"/></svg>YouTubeで探す</a><a href=\"https://www.google.com/search?q=%E3%83%94%E3%83%83%E3%83%81%E3%83%B3%E3%82%B0%20%E5%89%8D%E8%86%9D%20%E4%BD%BF%E3%81%84%E6%96%B9\" target=\"_blank\" style=\"display:inline-flex;align-items:center;justify-content:center;min-height:36px;padding:0 5px;border-radius:18px;font-size:12px;font-weight:700;text-decoration:none;background:#fff;color:#3c4043;border:1px solid #dadce0;box-shadow:0 1px 3px #3c40434d;margin-bottom:1px\"><svg width=\"11\" height=\"11\" viewBox=\"0 0 24 24\" style=\"margin-right:2px;flex:none\" aria-hidden=\"true\"><circle cx=\"10\" cy=\"10\" r=\"6.5\" fill=\"none\" stroke=\"#4285f4\" stroke-width=\"3\"/><path d=\"M15 15L21.5 21.5\" stroke=\"#4285f4\" stroke-width=\"3\" stroke-linecap=\"round\"/></svg>Googleで探す</a><a href=\"https://www.tiktok.com/\" target=\"_blank\" onclick=\"return ttCopy('ピッチング 前膝 使い方')\" style=\"display:inline-flex;align-items:center;justify-content:center;min-height:36px;padding:0 5px;border-radius:18px;font-size:12px;font-weight:700;text-decoration:none;background:#000;color:#fff;box-shadow:-2px -2px 0 #25f4ee,2px 2px 0 #fe2c55;margin:2px\">TikTok（コピー）</a></div></div><div style=\"display:flex;flex-direction:column;gap:8px;padding:12px 0;border-top:1px solid #e5e7eb\"><div style=\"font-size:18px;font-weight:800;line-height:1.35\">投手 リード脚 ブロッキング</div><div style=\"display:flex;flex-wrap:wrap;gap:4px\"><a href=\"https://www.youtube.com/results?search_query=%E6%8A%95%E6%89%8B%20%E3%83%AA%E3%83%BC%E3%83%89%E8%84%9A%20%E3%83%96%E3%83%AD%E3%83%83%E3%82%AD%E3%83%B3%E3%82%B0\" target=\"_blank\" style=\"display:inline-flex;align-items:center;justify-content:center;min-height:36px;padding:0 5px;border-radius:18px;font-size:12px;font-weight:700;text-decoration:none;background:#ff0000;color:#fff;box-shadow:0 2px 0 #b91c1c;margin-bottom:2px\"><svg width=\"11\" height=\"11\" viewBox=\"0 0 14 14\" style=\"margin-right:2px;flex:none\" aria-hidden=\"true\"><path d=\"M3 1.5L12.5 7L3 12.5Z\" fill=\"#fff\"/></svg>YouTubeで探す</a><a href=\"https://www.google.com/search?q=%E6%8A%95%E6%89%8B%20%E3%83%AA%E3%83%BC%E3%83%89%E8%84%9A%20%E3%83%96%E3%83%AD%E3%83%83%E3%82%AD%E3%83%B3%E3%82%B0\" target=\"_blank\" style=\"display:inline-flex;align-items:center;justify-content:center;min-height:36px;padding:0 5px;border-radius:18px;font-size:12px;font-weight:700;text-decoration:none;background:#fff;color:#3c4043;border:1px solid #dadce0;box-shadow:0 1px 3px #3c40434d;margin-bottom:1px\"><svg width=\"11\" height=\"11\" viewBox=\"0 0 24 24\" style=\"margin-right:2px;flex:none\" aria-hidden=\"true\"><circle cx=\"10\" cy=\"10\" r=\"6.5\" fill=\"none\" stroke=\"#4285f4\" stroke-width=\"3\"/><path d=\"M15 15L21.5 21.5\" stroke=\"#4285f4\" stroke-width=\"3\" stroke-linecap=\"round\"/></svg>Googleで探す</a><a href=\"https://www.tiktok.com/\" target=\"_blank\" onclick=\"return ttCopy('投手 リード脚 ブロッキング')\" style=\"display:inline-flex;align-items:center;justify-content:center;min-height:36px;padding:0 5px;border-radius:18px;font-size:12px;font-weight:700;text-decoration:none;background:#000;color:#fff;box-shadow:-2px -2px 0 #25f4ee,2px 2px 0 #fe2c55;margin:2px\">TikTok（コピー）</a></div></div></div>", "4": "<div style=\"background:#fff;border-radius:12px;padding:14px;display:flex;flex-direction:column;gap:6px\"><div style=\"font-weight:700;font-size:16px\">動画で調べてみよう</div><div style=\"font-size:12px;color:#4b5563;line-height:1.5\">気になる言葉を押すと、検索結果が開きます。TikTokは言葉がコピーされるので、検索欄に貼り付けてください。</div><div style=\"display:flex;flex-direction:column;gap:8px;padding:12px 0;border-top:1px solid #e5e7eb\"><div style=\"font-size:18px;font-weight:800;line-height:1.35\">ピッチング 体の開き 早い 直し方</div><div style=\"display:flex;flex-wrap:wrap;gap:4px\"><a href=\"https://www.youtube.com/results?search_query=%E3%83%94%E3%83%83%E3%83%81%E3%83%B3%E3%82%B0%20%E4%BD%93%E3%81%AE%E9%96%8B%E3%81%8D%20%E6%97%A9%E3%81%84%20%E7%9B%B4%E3%81%97%E6%96%B9\" target=\"_blank\" style=\"display:inline-flex;align-items:center;justify-content:center;min-height:36px;padding:0 5px;border-radius:18px;font-size:12px;font-weight:700;text-decoration:none;background:#ff0000;color:#fff;box-shadow:0 2px 0 #b91c1c;margin-bottom:2px\"><svg width=\"11\" height=\"11\" viewBox=\"0 0 14 14\" style=\"margin-right:2px;flex:none\" aria-hidden=\"true\"><path d=\"M3 1.5L12.5 7L3 12.5Z\" fill=\"#fff\"/></svg>YouTubeで探す</a><a href=\"https://www.google.com/search?q=%E3%83%94%E3%83%83%E3%83%81%E3%83%B3%E3%82%B0%20%E4%BD%93%E3%81%AE%E9%96%8B%E3%81%8D%20%E6%97%A9%E3%81%84%20%E7%9B%B4%E3%81%97%E6%96%B9\" target=\"_blank\" style=\"display:inline-flex;align-items:center;justify-content:center;min-height:36px;padding:0 5px;border-radius:18px;font-size:12px;font-weight:700;text-decoration:none;background:#fff;color:#3c4043;border:1px solid #dadce0;box-shadow:0 1px 3px #3c40434d;margin-bottom:1px\"><svg width=\"11\" height=\"11\" viewBox=\"0 0 24 24\" style=\"margin-right:2px;flex:none\" aria-hidden=\"true\"><circle cx=\"10\" cy=\"10\" r=\"6.5\" fill=\"none\" stroke=\"#4285f4\" stroke-width=\"3\"/><path d=\"M15 15L21.5 21.5\" stroke=\"#4285f4\" stroke-width=\"3\" stroke-linecap=\"round\"/></svg>Googleで探す</a><a href=\"https://www.tiktok.com/\" target=\"_blank\" onclick=\"return ttCopy('ピッチング 体の開き 早い 直し方')\" style=\"display:inline-flex;align-items:center;justify-content:center;min-height:36px;padding:0 5px;border-radius:18px;font-size:12px;font-weight:700;text-decoration:none;background:#000;color:#fff;box-shadow:-2px -2px 0 #25f4ee,2px 2px 0 #fe2c55;margin:2px\">TikTok（コピー）</a></div></div><div style=\"display:flex;flex-direction:column;gap:8px;padding:12px 0;border-top:1px solid #e5e7eb\"><div style=\"font-size:18px;font-weight:800;line-height:1.35\">投手 腰 肩 捻転差</div><div style=\"display:flex;flex-wrap:wrap;gap:4px\"><a href=\"https://www.youtube.com/results?search_query=%E6%8A%95%E6%89%8B%20%E8%85%B0%20%E8%82%A9%20%E6%8D%BB%E8%BB%A2%E5%B7%AE\" target=\"_blank\" style=\"display:inline-flex;align-items:center;justify-content:center;min-height:36px;padding:0 5px;border-radius:18px;font-size:12px;font-weight:700;text-decoration:none;background:#ff0000;color:#fff;box-shadow:0 2px 0 #b91c1c;margin-bottom:2px\"><svg width=\"11\" height=\"11\" viewBox=\"0 0 14 14\" style=\"margin-right:2px;flex:none\" aria-hidden=\"true\"><path d=\"M3 1.5L12.5 7L3 12.5Z\" fill=\"#fff\"/></svg>YouTubeで探す</a><a href=\"https://www.google.com/search?q=%E6%8A%95%E6%89%8B%20%E8%85%B0%20%E8%82%A9%20%E6%8D%BB%E8%BB%A2%E5%B7%AE\" target=\"_blank\" style=\"display:inline-flex;align-items:center;justify-content:center;min-height:36px;padding:0 5px;border-radius:18px;font-size:12px;font-weight:700;text-decoration:none;background:#fff;color:#3c4043;border:1px solid #dadce0;box-shadow:0 1px 3px #3c40434d;margin-bottom:1px\"><svg width=\"11\" height=\"11\" viewBox=\"0 0 24 24\" style=\"margin-right:2px;flex:none\" aria-hidden=\"true\"><circle cx=\"10\" cy=\"10\" r=\"6.5\" fill=\"none\" stroke=\"#4285f4\" stroke-width=\"3\"/><path d=\"M15 15L21.5 21.5\" stroke=\"#4285f4\" stroke-width=\"3\" stroke-linecap=\"round\"/></svg>Googleで探す</a><a href=\"https://www.tiktok.com/\" target=\"_blank\" onclick=\"return ttCopy('投手 腰 肩 捻転差')\" style=\"display:inline-flex;align-items:center;justify-content:center;min-height:36px;padding:0 5px;border-radius:18px;font-size:12px;font-weight:700;text-decoration:none;background:#000;color:#fff;box-shadow:-2px -2px 0 #25f4ee,2px 2px 0 #fe2c55;margin:2px\">TikTok（コピー）</a></div></div><div style=\"display:flex;flex-direction:column;gap:8px;padding:12px 0;border-top:1px solid #e5e7eb\"><div style=\"font-size:18px;font-weight:800;line-height:1.35\">ピッチング 腰と肩 ひねり</div><div style=\"display:flex;flex-wrap:wrap;gap:4px\"><a href=\"https://www.youtube.com/results?search_query=%E3%83%94%E3%83%83%E3%83%81%E3%83%B3%E3%82%B0%20%E8%85%B0%E3%81%A8%E8%82%A9%20%E3%81%B2%E3%81%AD%E3%82%8A\" target=\"_blank\" style=\"display:inline-flex;align-items:center;justify-content:center;min-height:36px;padding:0 5px;border-radius:18px;font-size:12px;font-weight:700;text-decoration:none;background:#ff0000;color:#fff;box-shadow:0 2px 0 #b91c1c;margin-bottom:2px\"><svg width=\"11\" height=\"11\" viewBox=\"0 0 14 14\" style=\"margin-right:2px;flex:none\" aria-hidden=\"true\"><path d=\"M3 1.5L12.5 7L3 12.5Z\" fill=\"#fff\"/></svg>YouTubeで探す</a><a href=\"https://www.google.com/search?q=%E3%83%94%E3%83%83%E3%83%81%E3%83%B3%E3%82%B0%20%E8%85%B0%E3%81%A8%E8%82%A9%20%E3%81%B2%E3%81%AD%E3%82%8A\" target=\"_blank\" style=\"display:inline-flex;align-items:center;justify-content:center;min-height:36px;padding:0 5px;border-radius:18px;font-size:12px;font-weight:700;text-decoration:none;background:#fff;color:#3c4043;border:1px solid #dadce0;box-shadow:0 1px 3px #3c40434d;margin-bottom:1px\"><svg width=\"11\" height=\"11\" viewBox=\"0 0 24 24\" style=\"margin-right:2px;flex:none\" aria-hidden=\"true\"><circle cx=\"10\" cy=\"10\" r=\"6.5\" fill=\"none\" stroke=\"#4285f4\" stroke-width=\"3\"/><path d=\"M15 15L21.5 21.5\" stroke=\"#4285f4\" stroke-width=\"3\" stroke-linecap=\"round\"/></svg>Googleで探す</a><a href=\"https://www.tiktok.com/\" target=\"_blank\" onclick=\"return ttCopy('ピッチング 腰と肩 ひねり')\" style=\"display:inline-flex;align-items:center;justify-content:center;min-height:36px;padding:0 5px;border-radius:18px;font-size:12px;font-weight:700;text-decoration:none;background:#000;color:#fff;box-shadow:-2px -2px 0 #25f4ee,2px 2px 0 #fe2c55;margin:2px\">TikTok（コピー）</a></div></div><div style=\"display:flex;flex-direction:column;gap:8px;padding:12px 0;border-top:1px solid #e5e7eb\"><div style=\"font-size:18px;font-weight:800;line-height:1.35\">投手 体幹 回旋 ドリル</div><div style=\"display:flex;flex-wrap:wrap;gap:4px\"><a href=\"https://www.youtube.com/results?search_query=%E6%8A%95%E6%89%8B%20%E4%BD%93%E5%B9%B9%20%E5%9B%9E%E6%97%8B%20%E3%83%89%E3%83%AA%E3%83%AB\" target=\"_blank\" style=\"display:inline-flex;align-items:center;justify-content:center;min-height:36px;padding:0 5px;border-radius:18px;font-size:12px;font-weight:700;text-decoration:none;background:#ff0000;color:#fff;box-shadow:0 2px 0 #b91c1c;margin-bottom:2px\"><svg width=\"11\" height=\"11\" viewBox=\"0 0 14 14\" style=\"margin-right:2px;flex:none\" aria-hidden=\"true\"><path d=\"M3 1.5L12.5 7L3 12.5Z\" fill=\"#fff\"/></svg>YouTubeで探す</a><a href=\"https://www.google.com/search?q=%E6%8A%95%E6%89%8B%20%E4%BD%93%E5%B9%B9%20%E5%9B%9E%E6%97%8B%20%E3%83%89%E3%83%AA%E3%83%AB\" target=\"_blank\" style=\"display:inline-flex;align-items:center;justify-content:center;min-height:36px;padding:0 5px;border-radius:18px;font-size:12px;font-weight:700;text-decoration:none;background:#fff;color:#3c4043;border:1px solid #dadce0;box-shadow:0 1px 3px #3c40434d;margin-bottom:1px\"><svg width=\"11\" height=\"11\" viewBox=\"0 0 24 24\" style=\"margin-right:2px;flex:none\" aria-hidden=\"true\"><circle cx=\"10\" cy=\"10\" r=\"6.5\" fill=\"none\" stroke=\"#4285f4\" stroke-width=\"3\"/><path d=\"M15 15L21.5 21.5\" stroke=\"#4285f4\" stroke-width=\"3\" stroke-linecap=\"round\"/></svg>Googleで探す</a><a href=\"https://www.tiktok.com/\" target=\"_blank\" onclick=\"return ttCopy('投手 体幹 回旋 ドリル')\" style=\"display:inline-flex;align-items:center;justify-content:center;min-height:36px;padding:0 5px;border-radius:18px;font-size:12px;font-weight:700;text-decoration:none;background:#000;color:#fff;box-shadow:-2px -2px 0 #25f4ee,2px 2px 0 #fe2c55;margin:2px\">TikTok（コピー）</a></div></div></div>", "5": "<div style=\"background:#fff;border-radius:12px;padding:14px;display:flex;flex-direction:column;gap:6px\"><div style=\"font-weight:700;font-size:16px\">動画で調べてみよう</div><div style=\"font-size:12px;color:#4b5563;line-height:1.5\">気になる言葉を押すと、検索結果が開きます。TikTokは言葉がコピーされるので、検索欄に貼り付けてください。</div><div style=\"display:flex;flex-direction:column;gap:8px;padding:12px 0;border-top:1px solid #e5e7eb\"><div style=\"font-size:18px;font-weight:800;line-height:1.35\">ピッチング 肘 上がらない 直し方</div><div style=\"display:flex;flex-wrap:wrap;gap:4px\"><a href=\"https://www.youtube.com/results?search_query=%E3%83%94%E3%83%83%E3%83%81%E3%83%B3%E3%82%B0%20%E8%82%98%20%E4%B8%8A%E3%81%8C%E3%82%89%E3%81%AA%E3%81%84%20%E7%9B%B4%E3%81%97%E6%96%B9\" target=\"_blank\" style=\"display:inline-flex;align-items:center;justify-content:center;min-height:36px;padding:0 5px;border-radius:18px;font-size:12px;font-weight:700;text-decoration:none;background:#ff0000;color:#fff;box-shadow:0 2px 0 #b91c1c;margin-bottom:2px\"><svg width=\"11\" height=\"11\" viewBox=\"0 0 14 14\" style=\"margin-right:2px;flex:none\" aria-hidden=\"true\"><path d=\"M3 1.5L12.5 7L3 12.5Z\" fill=\"#fff\"/></svg>YouTubeで探す</a><a href=\"https://www.google.com/search?q=%E3%83%94%E3%83%83%E3%83%81%E3%83%B3%E3%82%B0%20%E8%82%98%20%E4%B8%8A%E3%81%8C%E3%82%89%E3%81%AA%E3%81%84%20%E7%9B%B4%E3%81%97%E6%96%B9\" target=\"_blank\" style=\"display:inline-flex;align-items:center;justify-content:center;min-height:36px;padding:0 5px;border-radius:18px;font-size:12px;font-weight:700;text-decoration:none;background:#fff;color:#3c4043;border:1px solid #dadce0;box-shadow:0 1px 3px #3c40434d;margin-bottom:1px\"><svg width=\"11\" height=\"11\" viewBox=\"0 0 24 24\" style=\"margin-right:2px;flex:none\" aria-hidden=\"true\"><circle cx=\"10\" cy=\"10\" r=\"6.5\" fill=\"none\" stroke=\"#4285f4\" stroke-width=\"3\"/><path d=\"M15 15L21.5 21.5\" stroke=\"#4285f4\" stroke-width=\"3\" stroke-linecap=\"round\"/></svg>Googleで探す</a><a href=\"https://www.tiktok.com/\" target=\"_blank\" onclick=\"return ttCopy('ピッチング 肘 上がらない 直し方')\" style=\"display:inline-flex;align-items:center;justify-content:center;min-height:36px;padding:0 5px;border-radius:18px;font-size:12px;font-weight:700;text-decoration:none;background:#000;color:#fff;box-shadow:-2px -2px 0 #25f4ee,2px 2px 0 #fe2c55;margin:2px\">TikTok（コピー）</a></div></div><div style=\"display:flex;flex-direction:column;gap:8px;padding:12px 0;border-top:1px solid #e5e7eb\"><div style=\"font-size:18px;font-weight:800;line-height:1.35\">投手 腕 遅れる 原因</div><div style=\"display:flex;flex-wrap:wrap;gap:4px\"><a href=\"https://www.youtube.com/results?search_query=%E6%8A%95%E6%89%8B%20%E8%85%95%20%E9%81%85%E3%82%8C%E3%82%8B%20%E5%8E%9F%E5%9B%A0\" target=\"_blank\" style=\"display:inline-flex;align-items:center;justify-content:center;min-height:36px;padding:0 5px;border-radius:18px;font-size:12px;font-weight:700;text-decoration:none;background:#ff0000;color:#fff;box-shadow:0 2px 0 #b91c1c;margin-bottom:2px\"><svg width=\"11\" height=\"11\" viewBox=\"0 0 14 14\" style=\"margin-right:2px;flex:none\" aria-hidden=\"true\"><path d=\"M3 1.5L12.5 7L3 12.5Z\" fill=\"#fff\"/></svg>YouTubeで探す</a><a href=\"https://www.google.com/search?q=%E6%8A%95%E6%89%8B%20%E8%85%95%20%E9%81%85%E3%82%8C%E3%82%8B%20%E5%8E%9F%E5%9B%A0\" target=\"_blank\" style=\"display:inline-flex;align-items:center;justify-content:center;min-height:36px;padding:0 5px;border-radius:18px;font-size:12px;font-weight:700;text-decoration:none;background:#fff;color:#3c4043;border:1px solid #dadce0;box-shadow:0 1px 3px #3c40434d;margin-bottom:1px\"><svg width=\"11\" height=\"11\" viewBox=\"0 0 24 24\" style=\"margin-right:2px;flex:none\" aria-hidden=\"true\"><circle cx=\"10\" cy=\"10\" r=\"6.5\" fill=\"none\" stroke=\"#4285f4\" stroke-width=\"3\"/><path d=\"M15 15L21.5 21.5\" stroke=\"#4285f4\" stroke-width=\"3\" stroke-linecap=\"round\"/></svg>Googleで探す</a><a href=\"https://www.tiktok.com/\" target=\"_blank\" onclick=\"return ttCopy('投手 腕 遅れる 原因')\" style=\"display:inline-flex;align-items:center;justify-content:center;min-height:36px;padding:0 5px;border-radius:18px;font-size:12px;font-weight:700;text-decoration:none;background:#000;color:#fff;box-shadow:-2px -2px 0 #25f4ee,2px 2px 0 #fe2c55;margin:2px\">TikTok（コピー）</a></div></div><div style=\"display:flex;flex-direction:column;gap:8px;padding:12px 0;border-top:1px solid #e5e7eb\"><div style=\"font-size:18px;font-weight:800;line-height:1.35\">ピッチング 肘の高さ</div><div style=\"display:flex;flex-wrap:wrap;gap:4px\"><a href=\"https://www.youtube.com/results?search_query=%E3%83%94%E3%83%83%E3%83%81%E3%83%B3%E3%82%B0%20%E8%82%98%E3%81%AE%E9%AB%98%E3%81%95\" target=\"_blank\" style=\"display:inline-flex;align-items:center;justify-content:center;min-height:36px;padding:0 5px;border-radius:18px;font-size:12px;font-weight:700;text-decoration:none;background:#ff0000;color:#fff;box-shadow:0 2px 0 #b91c1c;margin-bottom:2px\"><svg width=\"11\" height=\"11\" viewBox=\"0 0 14 14\" style=\"margin-right:2px;flex:none\" aria-hidden=\"true\"><path d=\"M3 1.5L12.5 7L3 12.5Z\" fill=\"#fff\"/></svg>YouTubeで探す</a><a href=\"https://www.google.com/search?q=%E3%83%94%E3%83%83%E3%83%81%E3%83%B3%E3%82%B0%20%E8%82%98%E3%81%AE%E9%AB%98%E3%81%95\" target=\"_blank\" style=\"display:inline-flex;align-items:center;justify-content:center;min-height:36px;padding:0 5px;border-radius:18px;font-size:12px;font-weight:700;text-decoration:none;background:#fff;color:#3c4043;border:1px solid #dadce0;box-shadow:0 1px 3px #3c40434d;margin-bottom:1px\"><svg width=\"11\" height=\"11\" viewBox=\"0 0 24 24\" style=\"margin-right:2px;flex:none\" aria-hidden=\"true\"><circle cx=\"10\" cy=\"10\" r=\"6.5\" fill=\"none\" stroke=\"#4285f4\" stroke-width=\"3\"/><path d=\"M15 15L21.5 21.5\" stroke=\"#4285f4\" stroke-width=\"3\" stroke-linecap=\"round\"/></svg>Googleで探す</a><a href=\"https://www.tiktok.com/\" target=\"_blank\" onclick=\"return ttCopy('ピッチング 肘の高さ')\" style=\"display:inline-flex;align-items:center;justify-content:center;min-height:36px;padding:0 5px;border-radius:18px;font-size:12px;font-weight:700;text-decoration:none;background:#000;color:#fff;box-shadow:-2px -2px 0 #25f4ee,2px 2px 0 #fe2c55;margin:2px\">TikTok（コピー）</a></div></div><div style=\"display:flex;flex-direction:column;gap:8px;padding:12px 0;border-top:1px solid #e5e7eb\"><div style=\"font-size:18px;font-weight:800;line-height:1.35\">投手 肘 下がる 直し方</div><div style=\"display:flex;flex-wrap:wrap;gap:4px\"><a href=\"https://www.youtube.com/results?search_query=%E6%8A%95%E6%89%8B%20%E8%82%98%20%E4%B8%8B%E3%81%8C%E3%82%8B%20%E7%9B%B4%E3%81%97%E6%96%B9\" target=\"_blank\" style=\"display:inline-flex;align-items:center;justify-content:center;min-height:36px;padding:0 5px;border-radius:18px;font-size:12px;font-weight:700;text-decoration:none;background:#ff0000;color:#fff;box-shadow:0 2px 0 #b91c1c;margin-bottom:2px\"><svg width=\"11\" height=\"11\" viewBox=\"0 0 14 14\" style=\"margin-right:2px;flex:none\" aria-hidden=\"true\"><path d=\"M3 1.5L12.5 7L3 12.5Z\" fill=\"#fff\"/></svg>YouTubeで探す</a><a href=\"https://www.google.com/search?q=%E6%8A%95%E6%89%8B%20%E8%82%98%20%E4%B8%8B%E3%81%8C%E3%82%8B%20%E7%9B%B4%E3%81%97%E6%96%B9\" target=\"_blank\" style=\"display:inline-flex;align-items:center;justify-content:center;min-height:36px;padding:0 5px;border-radius:18px;font-size:12px;font-weight:700;text-decoration:none;background:#fff;color:#3c4043;border:1px solid #dadce0;box-shadow:0 1px 3px #3c40434d;margin-bottom:1px\"><svg width=\"11\" height=\"11\" viewBox=\"0 0 24 24\" style=\"margin-right:2px;flex:none\" aria-hidden=\"true\"><circle cx=\"10\" cy=\"10\" r=\"6.5\" fill=\"none\" stroke=\"#4285f4\" stroke-width=\"3\"/><path d=\"M15 15L21.5 21.5\" stroke=\"#4285f4\" stroke-width=\"3\" stroke-linecap=\"round\"/></svg>Googleで探す</a><a href=\"https://www.tiktok.com/\" target=\"_blank\" onclick=\"return ttCopy('投手 肘 下がる 直し方')\" style=\"display:inline-flex;align-items:center;justify-content:center;min-height:36px;padding:0 5px;border-radius:18px;font-size:12px;font-weight:700;text-decoration:none;background:#000;color:#fff;box-shadow:-2px -2px 0 #25f4ee,2px 2px 0 #fe2c55;margin:2px\">TikTok（コピー）</a></div></div></div>", "6": "<div style=\"background:#fff;border-radius:12px;padding:14px;display:flex;flex-direction:column;gap:6px\"><div style=\"font-weight:700;font-size:16px\">動画で調べてみよう</div><div style=\"font-size:12px;color:#4b5563;line-height:1.5\">気になる言葉を押すと、検索結果が開きます。TikTokは言葉がコピーされるので、検索欄に貼り付けてください。</div><div style=\"display:flex;flex-direction:column;gap:8px;padding:12px 0;border-top:1px solid #e5e7eb\"><div style=\"font-size:18px;font-weight:800;line-height:1.35\">ピッチング 肩 外旋 しなり</div><div style=\"display:flex;flex-wrap:wrap;gap:4px\"><a href=\"https://www.youtube.com/results?search_query=%E3%83%94%E3%83%83%E3%83%81%E3%83%B3%E3%82%B0%20%E8%82%A9%20%E5%A4%96%E6%97%8B%20%E3%81%97%E3%81%AA%E3%82%8A\" target=\"_blank\" style=\"display:inline-flex;align-items:center;justify-content:center;min-height:36px;padding:0 5px;border-radius:18px;font-size:12px;font-weight:700;text-decoration:none;background:#ff0000;color:#fff;box-shadow:0 2px 0 #b91c1c;margin-bottom:2px\"><svg width=\"11\" height=\"11\" viewBox=\"0 0 14 14\" style=\"margin-right:2px;flex:none\" aria-hidden=\"true\"><path d=\"M3 1.5L12.5 7L3 12.5Z\" fill=\"#fff\"/></svg>YouTubeで探す</a><a href=\"https://www.google.com/search?q=%E3%83%94%E3%83%83%E3%83%81%E3%83%B3%E3%82%B0%20%E8%82%A9%20%E5%A4%96%E6%97%8B%20%E3%81%97%E3%81%AA%E3%82%8A\" target=\"_blank\" style=\"display:inline-flex;align-items:center;justify-content:center;min-height:36px;padding:0 5px;border-radius:18px;font-size:12px;font-weight:700;text-decoration:none;background:#fff;color:#3c4043;border:1px solid #dadce0;box-shadow:0 1px 3px #3c40434d;margin-bottom:1px\"><svg width=\"11\" height=\"11\" viewBox=\"0 0 24 24\" style=\"margin-right:2px;flex:none\" aria-hidden=\"true\"><circle cx=\"10\" cy=\"10\" r=\"6.5\" fill=\"none\" stroke=\"#4285f4\" stroke-width=\"3\"/><path d=\"M15 15L21.5 21.5\" stroke=\"#4285f4\" stroke-width=\"3\" stroke-linecap=\"round\"/></svg>Googleで探す</a><a href=\"https://www.tiktok.com/\" target=\"_blank\" onclick=\"return ttCopy('ピッチング 肩 外旋 しなり')\" style=\"display:inline-flex;align-items:center;justify-content:center;min-height:36px;padding:0 5px;border-radius:18px;font-size:12px;font-weight:700;text-decoration:none;background:#000;color:#fff;box-shadow:-2px -2px 0 #25f4ee,2px 2px 0 #fe2c55;margin:2px\">TikTok（コピー）</a></div></div><div style=\"display:flex;flex-direction:column;gap:8px;padding:12px 0;border-top:1px solid #e5e7eb\"><div style=\"font-size:18px;font-weight:800;line-height:1.35\">投手 腕 トップ 胸を張る</div><div style=\"display:flex;flex-wrap:wrap;gap:4px\"><a href=\"https://www.youtube.com/results?search_query=%E6%8A%95%E6%89%8B%20%E8%85%95%20%E3%83%88%E3%83%83%E3%83%97%20%E8%83%B8%E3%82%92%E5%BC%B5%E3%82%8B\" target=\"_blank\" style=\"display:inline-flex;align-items:center;justify-content:center;min-height:36px;padding:0 5px;border-radius:18px;font-size:12px;font-weight:700;text-decoration:none;background:#ff0000;color:#fff;box-shadow:0 2px 0 #b91c1c;margin-bottom:2px\"><svg width=\"11\" height=\"11\" viewBox=\"0 0 14 14\" style=\"margin-right:2px;flex:none\" aria-hidden=\"true\"><path d=\"M3 1.5L12.5 7L3 12.5Z\" fill=\"#fff\"/></svg>YouTubeで探す</a><a href=\"https://www.google.com/search?q=%E6%8A%95%E6%89%8B%20%E8%85%95%20%E3%83%88%E3%83%83%E3%83%97%20%E8%83%B8%E3%82%92%E5%BC%B5%E3%82%8B\" target=\"_blank\" style=\"display:inline-flex;align-items:center;justify-content:center;min-height:36px;padding:0 5px;border-radius:18px;font-size:12px;font-weight:700;text-decoration:none;background:#fff;color:#3c4043;border:1px solid #dadce0;box-shadow:0 1px 3px #3c40434d;margin-bottom:1px\"><svg width=\"11\" height=\"11\" viewBox=\"0 0 24 24\" style=\"margin-right:2px;flex:none\" aria-hidden=\"true\"><circle cx=\"10\" cy=\"10\" r=\"6.5\" fill=\"none\" stroke=\"#4285f4\" stroke-width=\"3\"/><path d=\"M15 15L21.5 21.5\" stroke=\"#4285f4\" stroke-width=\"3\" stroke-linecap=\"round\"/></svg>Googleで探す</a><a href=\"https://www.tiktok.com/\" target=\"_blank\" onclick=\"return ttCopy('投手 腕 トップ 胸を張る')\" style=\"display:inline-flex;align-items:center;justify-content:center;min-height:36px;padding:0 5px;border-radius:18px;font-size:12px;font-weight:700;text-decoration:none;background:#000;color:#fff;box-shadow:-2px -2px 0 #25f4ee,2px 2px 0 #fe2c55;margin:2px\">TikTok（コピー）</a></div></div><div style=\"display:flex;flex-direction:column;gap:8px;padding:12px 0;border-top:1px solid #e5e7eb\"><div style=\"font-size:18px;font-weight:800;line-height:1.35\">ピッチング 肩 柔軟性 外旋</div><div style=\"display:flex;flex-wrap:wrap;gap:4px\"><a href=\"https://www.youtube.com/results?search_query=%E3%83%94%E3%83%83%E3%83%81%E3%83%B3%E3%82%B0%20%E8%82%A9%20%E6%9F%94%E8%BB%9F%E6%80%A7%20%E5%A4%96%E6%97%8B\" target=\"_blank\" style=\"display:inline-flex;align-items:center;justify-content:center;min-height:36px;padding:0 5px;border-radius:18px;font-size:12px;font-weight:700;text-decoration:none;background:#ff0000;color:#fff;box-shadow:0 2px 0 #b91c1c;margin-bottom:2px\"><svg width=\"11\" height=\"11\" viewBox=\"0 0 14 14\" style=\"margin-right:2px;flex:none\" aria-hidden=\"true\"><path d=\"M3 1.5L12.5 7L3 12.5Z\" fill=\"#fff\"/></svg>YouTubeで探す</a><a href=\"https://www.google.com/search?q=%E3%83%94%E3%83%83%E3%83%81%E3%83%B3%E3%82%B0%20%E8%82%A9%20%E6%9F%94%E8%BB%9F%E6%80%A7%20%E5%A4%96%E6%97%8B\" target=\"_blank\" style=\"display:inline-flex;align-items:center;justify-content:center;min-height:36px;padding:0 5px;border-radius:18px;font-size:12px;font-weight:700;text-decoration:none;background:#fff;color:#3c4043;border:1px solid #dadce0;box-shadow:0 1px 3px #3c40434d;margin-bottom:1px\"><svg width=\"11\" height=\"11\" viewBox=\"0 0 24 24\" style=\"margin-right:2px;flex:none\" aria-hidden=\"true\"><circle cx=\"10\" cy=\"10\" r=\"6.5\" fill=\"none\" stroke=\"#4285f4\" stroke-width=\"3\"/><path d=\"M15 15L21.5 21.5\" stroke=\"#4285f4\" stroke-width=\"3\" stroke-linecap=\"round\"/></svg>Googleで探す</a><a href=\"https://www.tiktok.com/\" target=\"_blank\" onclick=\"return ttCopy('ピッチング 肩 柔軟性 外旋')\" style=\"display:inline-flex;align-items:center;justify-content:center;min-height:36px;padding:0 5px;border-radius:18px;font-size:12px;font-weight:700;text-decoration:none;background:#000;color:#fff;box-shadow:-2px -2px 0 #25f4ee,2px 2px 0 #fe2c55;margin:2px\">TikTok（コピー）</a></div></div><div style=\"display:flex;flex-direction:column;gap:8px;padding:12px 0;border-top:1px solid #e5e7eb\"><div style=\"font-size:18px;font-weight:800;line-height:1.35\">投手 腕のしなり ドリル</div><div style=\"display:flex;flex-wrap:wrap;gap:4px\"><a href=\"https://www.youtube.com/results?search_query=%E6%8A%95%E6%89%8B%20%E8%85%95%E3%81%AE%E3%81%97%E3%81%AA%E3%82%8A%20%E3%83%89%E3%83%AA%E3%83%AB\" target=\"_blank\" style=\"display:inline-flex;align-items:center;justify-content:center;min-height:36px;padding:0 5px;border-radius:18px;font-size:12px;font-weight:700;text-decoration:none;background:#ff0000;color:#fff;box-shadow:0 2px 0 #b91c1c;margin-bottom:2px\"><svg width=\"11\" height=\"11\" viewBox=\"0 0 14 14\" style=\"margin-right:2px;flex:none\" aria-hidden=\"true\"><path d=\"M3 1.5L12.5 7L3 12.5Z\" fill=\"#fff\"/></svg>YouTubeで探す</a><a href=\"https://www.google.com/search?q=%E6%8A%95%E6%89%8B%20%E8%85%95%E3%81%AE%E3%81%97%E3%81%AA%E3%82%8A%20%E3%83%89%E3%83%AA%E3%83%AB\" target=\"_blank\" style=\"display:inline-flex;align-items:center;justify-content:center;min-height:36px;padding:0 5px;border-radius:18px;font-size:12px;font-weight:700;text-decoration:none;background:#fff;color:#3c4043;border:1px solid #dadce0;box-shadow:0 1px 3px #3c40434d;margin-bottom:1px\"><svg width=\"11\" height=\"11\" viewBox=\"0 0 24 24\" style=\"margin-right:2px;flex:none\" aria-hidden=\"true\"><circle cx=\"10\" cy=\"10\" r=\"6.5\" fill=\"none\" stroke=\"#4285f4\" stroke-width=\"3\"/><path d=\"M15 15L21.5 21.5\" stroke=\"#4285f4\" stroke-width=\"3\" stroke-linecap=\"round\"/></svg>Googleで探す</a><a href=\"https://www.tiktok.com/\" target=\"_blank\" onclick=\"return ttCopy('投手 腕のしなり ドリル')\" style=\"display:inline-flex;align-items:center;justify-content:center;min-height:36px;padding:0 5px;border-radius:18px;font-size:12px;font-weight:700;text-decoration:none;background:#000;color:#fff;box-shadow:-2px -2px 0 #25f4ee,2px 2px 0 #fe2c55;margin:2px\">TikTok（コピー）</a></div></div></div>"},CHAN="<div style=\"background:#fff;border-radius:12px;padding:14px;display:flex;flex-direction:column;gap:8px\"><div style=\"font-weight:700\">おすすめチャンネル（例）</div><div style=\"display:flex;flex-direction:column;gap:2px;margin-top:6px\"><div style=\"display:inline-flex;align-self:flex-start;align-items:center;min-height:26px;padding:0 12px;border-radius:13px;font-size:12px;font-weight:800;background:#ff0000;color:#fff\"><svg width=\"10\" height=\"10\" viewBox=\"0 0 14 14\" style=\"margin-right:4px\" aria-hidden=\"true\"><path d=\"M3 1.5L12.5 7L3 12.5Z\" fill=\"#fff\"/></svg>YouTube</div><div style=\"padding:8px 0;border-top:1px solid #e5e7eb\"><div style=\"font-size:14px;font-weight:700\">キレダス野球Channel</div><div style=\"font-size:12px;color:#4b5563;line-height:1.5\">投球・送球・打撃の課題改善を発信する日本語のチャンネル</div></div><div style=\"padding:8px 0;border-top:1px solid #e5e7eb\"><div style=\"font-size:14px;font-weight:700\">Driveline Baseball</div><div style=\"font-size:12px;color:#4b5563;line-height:1.5\">球速向上のトレーニングやデータを発信（英語）</div></div><div style=\"padding:8px 0;border-top:1px solid #e5e7eb\"><div style=\"font-size:14px;font-weight:700\">Pitching Ninja</div><div style=\"font-size:12px;color:#4b5563;line-height:1.5\">MLB投手のフォームを重ねて見せる。お手本探しに（英語）</div></div><div style=\"padding:8px 0;border-top:1px solid #e5e7eb\"><div style=\"font-size:14px;font-weight:700\">Amazing TV</div><div style=\"font-size:12px;color:#4b5563;line-height:1.5\">あなたのおすすめ。説明はあとで書き足します</div></div></div><div style=\"display:flex;flex-direction:column;gap:2px;margin-top:6px\"><div style=\"display:inline-flex;align-self:flex-start;align-items:center;min-height:26px;padding:0 12px;border-radius:13px;font-size:12px;font-weight:800;background:#000;color:#fff;box-shadow:-2px -2px 0 #25f4ee,2px 2px 0 #fe2c55;margin:2px\">TikTok</div><div style=\"padding:8px 0;border-top:1px solid #e5e7eb\"><div style=\"font-size:14px;font-weight:700\">前沢力</div><div style=\"font-size:12px;color:#4b5563;line-height:1.5\">あなたのおすすめ。説明はあとで書き足します</div></div><div style=\"padding:8px 0;border-top:1px solid #e5e7eb\"><div style=\"font-size:14px;font-weight:700\">湯浅永吾</div><div style=\"font-size:12px;color:#4b5563;line-height:1.5\">あなたのおすすめ。説明はあとで書き足します</div></div><a href=\"https://www.tiktok.com/@velo_strength\" target=\"_blank\" style=\"display:block;padding:8px 0;border-top:1px solid #e5e7eb;text-decoration:none;color:inherit\"><div style=\"font-size:14px;font-weight:700;color:#1d4ed8\">VELO STRENGTH（@velo_strength）</div><div style=\"font-size:12px;color:#4b5563;line-height:1.5\">投手の球速アップに特化したトレーニングやピッチング指導を発信</div></a></div><div style=\"display:flex;flex-direction:column;gap:2px;margin-top:6px\"><div style=\"display:inline-flex;align-self:flex-start;align-items:center;min-height:26px;padding:0 12px;border-radius:13px;font-size:12px;font-weight:800;background:linear-gradient(45deg,#f09433,#dc2743 50%,#bc1888);color:#fff\">Instagram</div><div style=\"padding:8px 0;border-top:1px solid #e5e7eb\"><div style=\"font-size:14px;font-weight:700\">（あとで選びます）</div><div style=\"font-size:12px;color:#4b5563;line-height:1.5\">フォームの解説や練習方法を発信するアカウントを入れます</div></div></div><div style=\"display:flex;flex-direction:column;gap:2px;margin-top:6px\"><div style=\"display:inline-flex;align-self:flex-start;align-items:center;min-height:26px;padding:0 12px;border-radius:13px;font-size:12px;font-weight:800;background:#e5e7eb;color:#374151\">サイト</div><div style=\"padding:8px 0;border-top:1px solid #e5e7eb\"><div style=\"font-size:14px;font-weight:700\">ベースボールONE</div><div style=\"font-size:12px;color:#4b5563;line-height:1.5\">練習方法を解説する日本語のサイト</div></div></div><div style=\"font-size:11px;color:#6b7280;margin-top:4px\">掲載するチャンネルは、あとで選びます。ここは例です。</div></div>";
+const ITEMS={
+1:{name:'体重移動',lab:'歩幅（身長比）',val:'歩幅（身長比）',target:'80%以上',
+ what:'前足が地面に着いた位置が、後ろ足から身長の何%ぶん離れているか（歩幅）を見ています。',
+ how:'歩幅が大きいと、体を前へ運ぶ距離が長くなり、その勢いをボールに伝えやすくなります。プロ投手の歩幅は身長の約78〜83%で、80%以上の投手は、肘の負担を増やさずに球速が速かったという報告があります。',
+ read:'身長に対して、どれだけ大きく踏み出したか。プロは約78〜83%です。',
+ fig:{aria:'歩幅を、文献の値と比べた図',min:60,max:100,lo:'60%',hi:'100%',marks:[[80,'目安 80%',G_,'A','s'],[78,'プロ平均 78%',B_,'A','e']]}},
+2:{name:'ブレーキ動',lab:'前の膝の変化',val:'前の膝の変化',target:'+5°以上',
+ what:'前足が地面に着いた瞬間から、ボールを離す瞬間までに、前足の膝がどれだけ伸びたかを見ています。伸びたらプラス、曲がったらマイナスです。',
+ how:'膝が伸びる投手は、前足が壁のようになって、体の回転を止めずに腕へ伝えやすいと言われています。プロ投手の研究では、球速の速いグループは膝が平均約17°伸び、遅いグループは約5°でした。プロ投手のばらつきは±13〜16°ほどで、膝の伸びは約5〜20°の人が多いです。ただし日本では、前の膝を曲げたまま投げるよう教わる場合もあり、その場合はマイナスになりやすいです。',
+ read:'接地からリリースまでに、膝が何°伸びたか。プラスは伸びた、マイナスは曲がったことを表します。',
+ fig:{aria:'前の膝の変化を、文献の値と比べた図',min:-20,max:20,lo:'−20°（曲がった）',hi:'+20°（伸びた）',zero:true,marks:[[5,'プロの遅い人たち +5°',B_,'A','e'],[17,'プロの速い人たち +17°',G_,'B','e']]}},
+3:{name:'ブレーキ角',lab:'リリースの膝の角度',val:'リリースのときの前の膝の角度',target:'150°以上',
+ what:'ボールを離す瞬間に、前足の膝がどれくらい伸びているか（角度の大きさ）を見ています。180°がまっすぐです。',
+ how:'文献では、リリースの膝は約150°（30°ほど曲がった状態）が目安です。膝がしっかり伸びていると、体幹がその上で回って前に倒れ込むための土台になります。深く曲がったままだと、体の力がボールに伝わりにくくなるとされています。',
+ read:'180°がまっすぐです。大きいほど、膝が伸びています。',
+ fig:{aria:'リリースのときの膝の角度を、文献の値と比べた図',min:100,max:180,lo:'100°（曲がった）',hi:'180°（まっすぐ）',marks:[[150,'文献 約150°',G_,'A','m']]}},
+4:{name:'回転',lab:'腰と肩の向きの差',val:'腰と肩の向きの差',target:'+10°以上',
+ what:'ボールを離す前に、腰の向きと肩の向きが、どれだけずれているか（腰が先に回っているか）を見ています。',
+ how:'腰が先に回り、肩が遅れてついてくると、体のひねりに力がたまり、それが腕へ伝わっていきます。腰と肩が一緒に回ってしまうと、体が早く開いて、力がためられません。ただし、腰と肩の差の大きさと球速の関係は弱い、という研究があり、「何度以上が良い」という基準は決めにくいと考えられます。この項目は、体が早く開いていないかを見る参考として使ってください。',
+ read:'腰が先に回り、肩が遅れてついてくる差です。大きいほど、体のひねりをためられています。（試作の目安。文献に基準値はありません）',
+ fig:{aria:'腰と肩の向きの差を、目安と比べた図',min:-20,max:60,lo:'−20°',hi:'+60°',zero:true,marks:[[10,'目安 +10°',G_,'A','m']]}},
+5:{name:'腕の間に合い',lab:'肩の外転角',val:'接地のときの腕の上がり（肩の外転角）',target:'75°以上',
+ what:'前足が地面に着く瞬間に、肘がどれくらいの高さまで上がっているか（肩の外転角）を見ています。90°が、肘が肩の高さです。',
+ how:'接地までに腕が上がっていると、そのあとの体の回転と腕の動きのタイミングが合いやすくなります。腕が遅れて下にあると、力が伝わりにくく、肩やひじに負担がかかると言われています。プロ投手の研究では、接地のときの角度は約86°でした。',
+ read:'90°が、肘が肩の高さです。大きいほど、接地までに腕が上がっています。',
+ fig:{aria:'肩の外転角を、文献の値と比べた図',min:40,max:110,lo:'40°（低い）',hi:'110°（高い）',marks:[[75,'目安 75°',G_,'A','e'],[86,'プロ平均 86°',B_,'A','s']]}},
+6:{name:'腕のしなり',lab:'前腕の角度',val:'前腕の角度（地面から）',target:'40°以下',
+ what:'腕が一番うしろにしなる（最大外旋）ころに、前腕が地面に対して何°になっているかを見ています。小さいほど、前腕が後ろに大きく倒れています。',
+ how:'肩が外に大きくひねれて、胸を張るように腕が後ろに倒れると、そこから腕を前に振り出すときの勢いが大きくなります。文献では、このときの前腕は地面に対して約35°（肩の最大外旋で約145°）が目安とされています。',
+ read:'地面から測った前腕の角度で、最大外旋のころの値です。小さいほど、肩が外にひねれています。',
+ fig:{aria:'前腕の角度を、文献の値と比べた図',min:0,max:80,lo:'0°（よく倒れた）',hi:'80°',marks:[[40,'目安 40°',G_,'A','s'],[35,'文献 35°',B_,'A','e']]}}
+};
+const OV=[];
+function openOv(html){const d=document.createElement('div');d.setAttribute('data-ov','1');d.style.cssText='position:fixed;left:0;top:0;right:0;bottom:0;z-index:5000;background:#f5f6f8;overflow-y:auto;-webkit-overflow-scrolling:touch';
+ d.innerHTML='<div style="max-width:430px;margin:0 auto;padding:24px 20px calc(72px + env(safe-area-inset-bottom));display:flex;flex-direction:column;gap:14px;font-family:-apple-system,\'Hiragino Sans\',sans-serif;color:#111827">'+html+'</div>';
+ document.body.appendChild(d);OV.push(d);try{history.pushState({ov:OV.length},'');d.pushed=true}catch(e){}d.scrollTop=0;return d}
+function closeOv(){const d=OV.pop();if(d)d.remove()}
+let SKIP=0; // ボタンで閉じたときは、先に画面を閉じてから履歴を1つ戻す（戻る操作の返事を待たない）
+let BLOCK=0;addEventListener('click',e=>{if(Date.now()<BLOCK){e.stopPropagation();e.preventDefault()}},true); // 閉じた直後の2度押しで、下の画面を押してしまわないように
+function backOv(){const d=OV.pop();if(!d)return;BLOCK=Date.now()+450;d.remove();if(d.pushed){SKIP++;setTimeout(()=>{SKIP=0},1000);try{history.back()}catch(e){SKIP=0}}}
+const cardS='background:#fff;border-radius:12px;padding:14px;display:flex;flex-direction:column;gap:8px';
+const backBtn=t=>'<div style="flex:1"></div><button onclick="backOv()" style="display:flex;align-items:center;justify-content:center;min-height:52px;border-radius:12px;font-weight:700;font-size:16px;background:#fff;color:#1d4ed8;border:1px solid #1d4ed8;width:100%;touch-action:manipulation;-webkit-tap-highlight-color:transparent">'+t+'</button>';
+function figSVG(it,r){
+ const f=it.fig,num=parseFloat(r.n[0][1]),X=v=>30+(v-f.min)/(f.max-f.min)*300,ROW={A:46,B:22,C:120};
+ const wd=t=>Array.from(t).reduce((s,c)=>s+(c.charCodeAt(0)>255?16:9),0);
+ const marks=f.marks.concat([[num,'あなた '+r.n[0][1],M_,'C','m']]);
+ let o='<svg viewBox="0 0 360 152" width="100%" role="img" aria-label="'+f.aria+'"><line x1="30" y1="70" x2="330" y2="70" stroke="#d1d5db" stroke-width="4"/><line x1="30" y1="62" x2="30" y2="128" stroke="#9ca3af" stroke-width="2"/><line x1="330" y1="62" x2="330" y2="128" stroke="#9ca3af" stroke-width="2"/>';
+ if(f.zero){const z=X(0);o+='<line x1="'+z+'" y1="60" x2="'+z+'" y2="80" stroke="#374151" stroke-width="2"/><text x="'+z+'" y="98" text-anchor="middle" font-size="14" font-weight="800" fill="#374151">0</text>'}
+ marks.forEach(([v,t,c,row,a])=>{const x=Math.max(30,Math.min(330,X(v))),y=ROW[row],w=wd(t);let tx,anc;
+  if(a==='m'){tx=Math.min(Math.max(x,w/2+4),356-w/2);anc='middle'}else if(a==='e'){tx=x+6;anc='end'}else{tx=x-6;anc='start'}
+  const l1=row==='C'?78:y+6,l2=row==='C'?y-16:62;
+  o+='<line x1="'+x+'" y1="'+l1+'" x2="'+x+'" y2="'+l2+'" stroke="'+c+'" stroke-width="2"/><circle cx="'+x+'" cy="70" r="8" fill="'+c+'" stroke="#fff" stroke-width="2"/><text x="'+tx+'" y="'+y+'" text-anchor="'+anc+'" font-size="16" font-weight="800" fill="'+c+'">'+t+'</text>'});
+ return o+'<text x="30" y="146" font-size="13" fill="#4b5563">'+f.lo+'</text><text x="330" y="146" text-anchor="end" font-size="13" fill="#4b5563">'+f.hi+'</text></svg>'}
+
+function ttCopy(kw){ // 言葉をコピーしてからTikTokを開く（アプリは検索リンクを受け取れないため）
+ let ok=false;try{const t=document.createElement('textarea');t.value=kw;t.setAttribute('readonly','');t.style.cssText='position:fixed;top:0;left:0;opacity:0';document.body.appendChild(t);t.select();t.setSelectionRange(0,kw.length);ok=document.execCommand('copy');t.remove()}catch(e){}
+ try{navigator.clipboard&&navigator.clipboard.writeText(kw).catch(()=>{})}catch(e){}
+ let d=document.getElementById('ttToast');if(!d){d=document.createElement('div');d.id='ttToast';d.style.cssText='position:fixed;left:12px;right:12px;bottom:16px;z-index:9999;background:#111827;color:#fff;border-radius:12px;padding:12px 14px;font-size:14px;line-height:1.6;text-align:center;box-shadow:0 4px 16px #0006';document.body.appendChild(d)}
+ d.textContent=(ok?'「'+kw+'」をコピーしました。':'')+'TikTokの検索欄に貼り付けてください。';d.style.display='block';clearTimeout(d._t);d._t=setTimeout(()=>{d.style.display='none'},5000);
+ return true}
+let CURR=null;
+function showDetail(k){
+ const r=CURR[k],it=ITEMS[k],w=WORD[r.c],q=Q.find(x=>x[0]==String(k))[1],na=r.c==='na';
+ const lab=t=>'<div style="font-size:12px;font-weight:700;color:#4b5563;margin-top:4px">'+t+'</div>',p=(t,s)=>'<div style="font-size:'+(s||14)+'px;line-height:1.75">'+t+'</div>';
+ let ex='';
+ if(!na){const v=r.n[0][1];
+  ex='<div style="display:flex;flex-direction:column;gap:10px;border-top:1px solid #e5e7eb;padding-top:10px"><div style="font-size:12px;font-weight:700;color:#4b5563">あなたの数値と目安</div><div style="font-size:14px;font-weight:700">'+it.val+'</div><div style="display:flex;gap:8px">'+
+  [['あなた',v,M_],['目安',it.target,G_]].map(([a,b,c])=>'<div style="flex:1;background:#f5f6f8;border-radius:10px;padding:8px 10px"><div style="font-size:11px;color:#4b5563">'+a+'</div><div style="font-size:22px;font-weight:800;color:'+c+';line-height:1.3">'+b+'</div></div>').join('')+
+  '</div><div style="font-size:12px;color:#4b5563;line-height:1.6">'+it.read+'</div>'+(r.ref?'<div style="font-size:12px;color:#4b5563;line-height:1.6">'+r.ref+'</div>':'')+'</div>'}
+ const warn=r.warn?'<div style="background:#fff7ed;border:2px solid #f59e0b;border-radius:12px;padding:12px 14px;font-size:14px;line-height:1.7;color:#7c2d12"><b>⚠ 測定のミスでないか確認してください</b><br>'+r.warn+'</div>':'';
+ const refN=(k===4&&!na)?'<div style="background:#f3f4f6;border:2px solid #9ca3af;border-radius:12px;padding:12px 14px;font-size:14px;line-height:1.7;color:#374151"><b>誤差が大きめの項目です</b><br>映像から腰と肩の向きを推定しているため、撮影の向きや画質で値が変わることがあります（±20°ほど）。目安として見てください。</div>':'';
+ const main=warn+refN+'<div style="'+cardS+';border:2px solid '+w[1]+'"><div style="font-weight:700;color:'+w[1]+'">説明</div>'+lab('何を見ている？')+p(it.what)+lab('投球にどう効く？')+p(it.how)+lab('あなたの結果')+p(r.t[r.c],15)+ex+'</div>';
+ const imgCard=(r.imgs&&r.imgs.length)?'<div style="'+cardS+'"><div style="font-weight:700">判定に使ったコマ</div>'+r.imgs.map(m=>'<div style="margin-top:8px"><img src="'+m.s+'" style="width:100%;display:block;border-radius:10px;background:#000"><div style="font-size:12px;color:#4b5563;margin-top:4px">'+m.cap+'</div></div>').join('')+'<div style="font-size:12px;color:#6b7280;line-height:1.6;margin-top:8px">白い線は、自動で見つけた体の位置です。ずれているときは、数値も正しくないかもしれません。その場合は、接地・リリースの位置を確かめてください。</div></div>':'';
+ let oth='';
+ if(!na){const rows=['ok','mid','ng'].filter(c=>c!==r.c&&r.t[c]).map(c=>{const x=WORD[c];return '<div style="display:flex;flex-direction:column;gap:4px;border-top:1px solid #e5e7eb;padding-top:8px"><div style="display:inline-flex;align-self:flex-start;min-height:24px;align-items:center;padding:0 10px;border-radius:12px;font-size:12px;font-weight:800;color:#fff;background:'+x[1]+'">'+x[0]+'</div>'+p(r.t[c])+'</div>'}).join('');
+  oth='<div style="'+cardS+'"><div style="font-weight:700">ほかの判定のときの「あなたの結果」</div>'+rows+'</div>'}
+ const fig=na?'':'<div style="'+cardS+'"><div style="font-weight:700">文献の値と比べる</div>'+figSVG(it,r)+'</div>';
+ openOv('<div><h1 style="margin:0;font-size:22px">'+k+'. '+q+'</h1><div style="font-size:13px;margin-top:4px;font-weight:700;color:'+w[1]+'">'+w[0]+'</div></div>'+main+imgCard+oth+fig+CARDS[k]+backBtn('結果に戻る'))}
+function showResult(r0){
+ const r=r0||AN.r;CURR=r;
+ const cards=[1,2,3,4,5,6].map(k=>{const x=r[k],w=WORD[x.c],it=ITEMS[k],q=Q.find(y=>y[0]==String(k))[1];
+  const sub=(x.c==='na'?(x.raw?(x.ovl?'両脚が重なって測れませんでした':'値がありえない範囲でした（'+x.raw+'）'):'この動画では測れませんでした'):it.lab+' '+x.n[0][1]+'（目安は '+it.target+'）')+(x.warn?'<span style="display:block;color:#b45309;font-weight:700;margin-top:2px">⚠ 極端な値です。測定ミスでないか確認を</span>':'');
+  return '<div onclick="showDetail('+k+')" style="display:flex;justify-content:space-between;align-items:center;gap:10px;min-height:40px;background:#fff;border-radius:12px;padding:6px 14px;color:#111827;border-left:4px solid '+w[1]+';cursor:pointer"><span><span style="display:block;font-weight:700;font-size:13px">'+k+'. '+q+'</span><span style="display:block;font-size:12px;color:#4b5563;margin-top:1px">'+sub+'</span></span><span style="display:flex;align-items:center;gap:6px">'+itemChip(itemScore(r,k),24)+'<span style="font-size:12px;font-weight:700;border-radius:8px;padding:5px 8px;white-space:nowrap;background:'+w[1]+';color:#fff">'+w[0]+'</span></span></div>'}).join('');
+ openOv('<div><h1 style="margin:0;font-size:22px">結果</h1><div style="font-size:13px;color:#4b5563;margin-top:4px">項目を押すと、くわしい説明が開きます。</div></div><div style="'+cardS+';padding:12px 10px 8px">'+rankHTML(r)+radarSVG(r)+'</div>'+cards+DISC_SHORT+(r0?'':'<div id="svBox">'+saveBoxHTML()+'</div>')+backBtn(r0?'プロフィールに戻る':'分析にもどる'))}
+
+// iPhoneの「左端からスワイプで戻る」で、読み込んだ動画や結果が消えないようにする（2回続けて戻したときだけ離れる）
+(function(){
+  let t=0,tm=null;
+  const arm=()=>{try{history.pushState({fm:1},'')}catch(e){}};
+  const toast=m=>{let d=document.getElementById('backToast');
+    if(!d){d=document.createElement('div');d.id='backToast';d.style.cssText='position:fixed;left:12px;right:12px;bottom:16px;z-index:9999;background:#111827;color:#fff;border-radius:12px;padding:12px 14px;font-size:14px;line-height:1.6;text-align:center;box-shadow:0 4px 16px #0006';document.body.appendChild(d)}
+    d.textContent=m;d.style.display='block';clearTimeout(tm);tm=setTimeout(()=>{d.style.display='none'},3000)};
+  arm();
+  addEventListener('popstate',()=>{
+    if(SKIP>0){SKIP--;return}
+    if(OV.length){closeOv();return}
+    if(Date.now()-t<3000){t=0;const d=document.getElementById('backToast');if(d)d.style.display='none';try{history.back()}catch(e){}return}
+    t=Date.now();arm();toast('もう一度「戻る」と、このページを離れます。読み込んだ動画と結果は消えます。');
+  });
+})();
+$('discM').innerHTML=DISC_LONG+'<div style="text-align:center;font-size:12px;margin-top:10px"><a href="../privacy.html" style="color:#4b5563">プライバシーポリシー</a>　<a href="../terms.html" style="color:#4b5563">利用規約</a>　<a href="../" style="color:#4b5563">トップ</a></div>';
+$('exBtn').onclick=exportData;$('imBtn').onclick=()=>$('imFile').click();$('imFile').onchange=e=>{const f=e.target.files[0];e.target.value='';if(f)importData(f)};
+drawList();show('scrM'); // 最初の表示は、ランクの計算（toScore）が使えるようになった最後に行う
+</script></body></html>
