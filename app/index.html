@@ -131,7 +131,7 @@ label.pick{display:flex;align-items:center;justify-content:center;min-height:44p
  <div class="slot"><div><div class="slotT">② 後ろの動画</div><div class="small" id="iB">未選択</div></div><label class="pick">動画を選ぶ<input type="file" accept="video/*" id="fB"></label></div>
  <div id="log" class="small">骨格検出を準備中…</div>
  <div style="flex:1"></div>
- <button class="pri" id="n1" disabled>次へ：リリースと接地を決める</button>
+ <button class="pri" id="n1" disabled>次へ：足上げ・接地・リリースを決める</button>
  <button class="sec2" id="b1">選手を選ぶ画面に戻る</button>
 </section>
 
@@ -139,7 +139,7 @@ label.pick{display:flex;align-items:center;justify-content:center;min-height:44p
  <div><h1>2/3 位置を決める</h1><div class="sub2">コマを動かして、その瞬間のボタンを押します</div></div>
  <div class="card" id="cardA"><b style="font-size:15px">① 横の動画</b></div>
  <div class="card" id="cardB"><b style="font-size:15px">② 後ろの動画</b></div>
- <div class="small" style="line-height:1.5">リリース＝ボールが手から離れた瞬間。接地＝前足のスパイクが地面について止まった瞬間（足が地面についた最初のコマ）。決め直すときは、もう一度ボタンを押します。</div>
+ <div class="small" style="line-height:1.5">足上げ＝後ろの動画で、前足を一番高く上げた瞬間（回転を測る始まり）。リリース＝ボールが手から離れた瞬間。接地＝前足のスパイクが地面について止まった瞬間（足が地面についた最初のコマ）。決め直すときは、もう一度ボタンを押します。</div>
  <button class="pri" id="n2" disabled>次へ：分析する</button>
  <button class="sec2" id="b2">動画を入れ直す</button>
 </section>
@@ -149,7 +149,7 @@ label.pick{display:flex;align-items:center;justify-content:center;min-height:44p
  <div class="card" style="display:flex;flex-direction:column;gap:6px;font-size:14px;margin:0">
   <div style="display:flex;justify-content:space-between;align-items:center"><span>投げる手</span><b id="handT">プロフィールのとおり</b><select id="hand" hidden><option value="R">右投げ</option><option value="L">左投げ</option></select></div>
   <div style="display:flex;justify-content:space-between"><span>横：接地とリリース</span><b id="sumA">未設定</b></div>
-  <div style="display:flex;justify-content:space-between"><span>後ろ：リリース</span><b id="sumB">未設定</b></div></div>
+  <div style="display:flex;justify-content:space-between"><span>後ろ：足上げとリリース</span><b id="sumB">未設定</b></div></div>
  <div class="card" id="prog" hidden style="display:flex;flex-direction:column;gap:10px;margin:0"><div style="font-weight:700">分析しています</div><div class="pbar"><div id="pbarIn"></div></div><div id="anLog" style="font-size:13px;color:#4b5563">リリースを決めると使えます。</div><div class="small" style="line-height:1.5">スマホの中だけで分析します。1分ほどかかることがあります。画面を閉じないでください。</div></div>
  <div id="rdy" class="small"></div>
  <div id="out"></div>
@@ -261,7 +261,7 @@ function go(P,t){ // 動かしている間は、最後に止まった位置だ�
   if(P.want!==w)continue;await drawSkel(P,$('skel').checked);if(P.want===w)break}};
  return P.run=busy=busy.then(async()=>{try{await tmo(loop(),12000)}catch(e){}finally{P.run=null}})}
 function chips(P){$('ch'+P.id).innerHTML=P.KEYS.map(([k,n])=>{const b=$('b'+P.id+k);b.classList.toggle('done',P.m[k]!=null);return '<span class="chip">'+n+'：'+(P.m[k]!=null?Math.round(P.m[k]*FPS)+'コマ':'未設定')+'</span>'}).join('')}
-const A=mkPanel($('cardA'),'横','A',[['C','接地'],['R','リリース']]),B=mkPanel($('cardB'),'後ろ','B',[['R','リリース']]);
+const A=mkPanel($('cardA'),'横','A',[['C','接地'],['R','リリース']]),B=mkPanel($('cardB'),'後ろ','B',[['L','足上げ'],['R','リリース']]);
 
 // ---- 3つの画面（1/3 動画 → 2/3 位置 → 3/3 分析） ----
 const SCRS=['scrM','scrAdd','scrP','scr1','scr2','scr3'];
@@ -271,9 +271,9 @@ function setScr(n){show('scr'+n)}
 function ok_loaded(){return A.v.src&&B.v.src&&A.v.duration>0&&B.v.duration>0}
 function updNav(){
  const okC=A.m.C!=null&&A.m.R!=null&&A.m.C<A.m.R;
- $('n1').disabled=!ok_loaded();$('n2').disabled=!(B.m.R!=null&&okC);
- $('sumA').textContent=(A.m.C!=null&&A.m.R!=null)?'設定済み':'未設定';$('sumB').textContent=B.m.R!=null?'設定済み':'未設定';
- $('go').disabled=!(B.m.R!=null&&okC&&(A.m.R-A.m.C)>=0.4)||analyzing; // スロー撮影のみ（接地〜リリースが0.4秒以上）
+ $('n1').disabled=!ok_loaded();$('n2').disabled=!(B.m.R!=null&&B.m.L!=null&&B.m.L<B.m.R&&okC);
+ $('sumA').textContent=(A.m.C!=null&&A.m.R!=null)?'設定済み':'未設定';$('sumB').textContent=(B.m.R!=null&&B.m.L!=null&&B.m.L<B.m.R)?'設定済み':'未設定';
+ $('go').disabled=!(B.m.R!=null&&B.m.L!=null&&B.m.L<B.m.R&&okC&&(A.m.R-A.m.C)>=0.4)||analyzing; // スロー撮影のみ（接地〜リリースが0.4秒以上）
 }
 $('n1').onclick=()=>setScr(2);$('n2').onclick=()=>setScr(3);$('b2').onclick=()=>setScr(1);$('b3').onclick=()=>setScr(2);
 new MutationObserver(()=>{const m=/(\d+)%/.exec($('anLog').textContent);if(m)$('pbarIn').style.width=m[1]+'%'}).observe($('anLog'),{childList:true,characterData:true,subtree:true});
@@ -346,8 +346,8 @@ function resetWiz(){
  [A,B].forEach(P=>{P.m={};P.cur=null;try{P.v.removeAttribute('src');P.v.load()}catch(e){}});
  ['fA','fB'].forEach(i=>{$(i).value=''});$('iA').textContent='未選択';$('iB').textContent='未選択';
  [['sA'],['sB']].forEach(([i])=>{$(i).max=0;$(i).value=0;$(i).disabled=true});
- chips(A);chips(B);$('prog').hidden=true;$('out').innerHTML='';$('anLog').textContent='リリースと接地を決めると使えます。';$('pbarIn').style.width='0%';
- ['A','B'].forEach(id=>(id=='A'?['C','R']:['R']).forEach(k=>$('b'+id+k).disabled=true));
+ chips(A);chips(B);$('prog').hidden=true;$('out').innerHTML='';$('anLog').textContent='足上げ・接地・リリースを決めると使えます。';$('pbarIn').style.width='0%';
+ ['A','B'].forEach(id=>(id=='A'?['C','R']:['L','R']).forEach(k=>$('b'+id+k).disabled=true));
  if(AN)AN.r=null;updNav();
 }
 $('addBtn').onclick=()=>{['pName','pNo','pH','pW'].forEach(i=>$(i).value='');$('addErr').textContent='';show('scrAdd')};
@@ -367,9 +367,9 @@ $('b1').onclick=()=>{drawList();show('scrM')};
 let ok=false,U=0,umin=0,umax=0,playing=false;
 const rate=()=>1;
 function check(){
- ok=A.m.R!=null&&B.m.R!=null;const okC=A.m.C!=null&&A.m.R!=null&&A.m.C<A.m.R,fast=okC&&(A.m.R-A.m.C)<0.4; // スロー撮影なら接地〜リリースは0.5秒以上に引き延ばされる（通常の速さだと約0.1〜0.2秒）
+ ok=A.m.R!=null&&B.m.R!=null;const okC=A.m.C!=null&&A.m.R!=null&&A.m.C<A.m.R,fast=okC&&(A.m.R-A.m.C)<0.4,okL=B.m.L!=null&&B.m.R!=null&&B.m.L<B.m.R; // スロー撮影なら接地〜リリースは0.5秒以上に引き延ばされる（通常の速さだと約0.1〜0.2秒）
 
- $('need').textContent=ok?'準備できました。リリースを0秒として、前後に動かせます。':'横と後ろの、リリースの瞬間を決めると使えます。';$('go').disabled=!(ok&&okC&&!fast);$('anLog').textContent=!ok?'リリースを決めると使えます。':fast?'接地からリリースまでが短すぎます（'+(A.m.R-A.m.C).toFixed(2)+'秒）。スローで撮った動画ではないようです。純正カメラの「スロー」で撮り直してください。接地の位置が違うときは、決め直してください。':okC?'「分析開始」を押すと、6項目を調べます。':'横の動画で「接地を決める」を押すと、分析できます。';
+ $('need').textContent=ok?'準備できました。リリースを0秒として、前後に動かせます。':'横と後ろの、リリースの瞬間を決めると使えます。';$('go').disabled=!(ok&&okL&&okC&&!fast);$('anLog').textContent=!ok?'リリースを決めると使えます。':fast?'接地からリリースまでが短すぎます（'+(A.m.R-A.m.C).toFixed(2)+'秒）。スローで撮った動画ではないようです。純正カメラの「スロー」で撮り直してください。接地の位置が違うときは、決め直してください。':!okL?'後ろの動画で「足上げを決める」を押すと、分析できます（足上げはリリースより前にします）。':okC?'「分析開始」を押すと、6項目を調べます。':'横の動画で「接地を決める」を押すと、分析できます。';
  ['play','gR','us'].forEach(i=>$(i).disabled=!ok);
  updNav();
  if(ok)setupSync();
@@ -490,9 +490,9 @@ async function finish(){
  const kc=angle3(lc[F[0]],lc[F[1]],lc[F[2]]),kr=angle3(lr[F[0]],lr[F[1]],lr[F[2]]),kd=kr-kc;
  const upperArm=0.38*legAvg; // 上腕の長さ＝身長の約18.6%（脚の長さ×0.38）
  const el=90+Math.asin(Math.max(-1,Math.min(1,(lc[S[0]].y-lc[S[1]].y)/upperArm)))*180/Math.PI; // 肩の外転角（90°＝肘が肩と同じ高さ）
- // 後ろ：リリース前の1.2秒で、腰と肩の向きの差が一番大きいところ（横と後ろでテンポが違っても使えるように）
+ // 後ろ：足上げからリリースまでの間で、腰と肩の向きの差が一番大きいところ（横と後ろでテンポが違っても使えるように）
  const tc=TT[c];let tor=null;
- const ser=[],serT=[],serL=[];let tk=null,tl=null;const tb0=Math.max(0,B.m.R-2.0);
+ const ser=[],serT=[],serL=[];let tk=null,tl=null;const tb0=Math.max(0,Math.min(B.m.L,B.m.R-0.2));
  for(let t=tb0,k=0;t<=B.m.R;t+=2*DT,k++){$('anLog').textContent='後ろの骨格を調べています… '+Math.round((t-tb0)/(B.m.R-tb0+1e-9)*100)+'%';const o=await poseAt(B.v2,t,true);const d=torsion(o,R);if(d!=null){ser.push(d);serT.push(t);serL.push(o.l)}}
  if(ser.length>=6){const med=a=>{const b=[...a].sort((x,y)=>x-y);return b[Math.floor(b.length/2)]};const sm=ser.map((_,i)=>med(ser.slice(Math.max(0,i-2),i+3)));
   // 1〜2コマだけ飛ぶ外れ値は中央値で取り除く。リリースのコマの打ち方に左右されないよう、「ねじれが消えて一定のマイナスに落ちる直前」の山を使う（落ちたあとは、後ろからの映像では腰と肩の向きを区別できない）
@@ -508,7 +508,7 @@ async function finish(){
  r[3]={c:kr>=150?'ok':kr>=130?'mid':'ng',n:[['リリースのときの前の膝の角度',kr.toFixed(0)+'°','180°＝まっすぐ。文献：リリースで約150°（約30°曲がり）。目安は 150°以上（試作）'],['参考：接地のときの膝の角度',kc.toFixed(0)+'°','文献：接地で約135°']],
    t:{ok:'リリースで膝がしっかり伸びて、体を受け止められています。',mid:'リリースのとき、膝がやや曲がっています。前足で体を受け止める力が、あと少し足りないかもしれません。',ng:'リリースのとき、膝が大きく曲がっています。前足で体を受け止められず、力がボールに伝わりにくくなっているかもしれません。'}};
  r[4]=tor==null?{c:'na',n:[['腰と肩の向きの差','—','後ろ動画の3次元が取れませんでした']],t:{na:'後ろの動画から判定できませんでした。'}}
-  :{c:tor>=10?'ok':tor>=0?'mid':'ng',n:[['腰と肩の向きの差（リリース前の最大）',(tor>=0?'+':'')+tor.toFixed(0)+'°','目安は +10°以上（参考）']],
+  :{c:tor>=10?'ok':tor>=0?'mid':'ng',n:[['腰と肩の向きの差（足上げ〜リリースの最大）',(tor>=0?'+':'')+tor.toFixed(0)+'°','目安は +10°以上（参考）']],
    t:{ok:'腰が先に回り、肩が遅れてついてきています。',mid:'腰と肩の向きの差が小さめです。腰と肩がほぼ一緒に回っていて、体のひねりが十分にたまっていないかもしれません。',ng:'肩が腰より先に回っています。体が早く開いて、ひねりに力をためられていないかもしれません。'}};
  r[5]={c:el>=75?'ok':el>=60?'mid':'ng',n:[['接地のとき、腕の上がり（肩の外転角）',el.toFixed(0)+'°','90°＝肘が肩の高さ。文献：プロは約86°（±11）。目安は 75°以上']],
    t:{ok:'接地のとき、肘が肩の高さ近くまで上がっています。',mid:'接地のとき、肘が肩の高さより少し低めです。腕の準備が、あと少し遅れているかもしれません。',ng:'接地のとき、肘が肩よりかなり下にあります。体の回転に腕が遅れて、力が伝わりにくくなっているかもしれません。'}};
